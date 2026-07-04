@@ -4,34 +4,147 @@
       "potencial": 5
     },
     "notes": {},
-    "updatedAt": "2026-07-04T00:00:00.000Z"
+    "updatedAt": "2026-07-04T18:59:29.960Z"
   },
   "inventario-vivo": {
     "scores": {
       "potencial": 5
     },
     "notes": {},
-    "updatedAt": "2026-07-04T00:00:00.000Z"
+    "updatedAt": "2026-07-04T18:59:23.045Z"
   },
   "mascara-de-fase": {
     "scores": {
       "potencial": 4
     },
     "notes": {},
-    "updatedAt": "2026-07-04T00:00:00.000Z"
+    "updatedAt": "2026-07-04T19:01:12.101Z"
   },
   "ultimo-trem-de-dados": {
     "scores": {
       "potencial": 4
     },
     "notes": {},
-    "updatedAt": "2026-07-04T00:00:00.000Z"
+    "updatedAt": "2026-07-04T19:01:28.147Z"
   },
   "cooperativa-fantasma": {
     "scores": {
       "potencial": 3
     },
     "notes": {},
-    "updatedAt": "2026-07-04T00:00:00.000Z"
+    "updatedAt": "2026-07-04T18:59:59.635Z"
+  },
+  "template-prototype": {
+    "scores": {
+      "diversao": 0
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T17:29:19.797Z"
+  },
+  "estacao-pendulo": {
+    "scores": {
+      "potencial": 2
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T19:00:44.308Z"
+  },
+  "cicatriz-de-mercado": {
+    "scores": {
+      "potencial": 2
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T18:59:38.555Z"
+  },
+  "fabrica-do-nao": {
+    "scores": {
+      "vontade": 0,
+      "potencial": 2
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T19:00:52.772Z"
+  },
+  "contrato-de-chuva": {
+    "scores": {
+      "potencial": 2
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T18:59:48.923Z"
+  },
+  "jardim-de-orbita": {
+    "scores": {
+      "potencial": 3
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T19:01:02.922Z"
+  },
+  "arquivo-vivo": {
+    "scores": {
+      "potencial": 1
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:54:50.421Z"
+  },
+  "senha-de-rua": {
+    "scores": {
+      "potencial": 1
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:44:03.779Z"
+  },
+  "receita-de-monstros": {
+    "scores": {
+      "potencial": 4
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:47:15.148Z"
+  },
+  "orquestra-de-bolhas": {
+    "scores": {
+      "potencial": 3
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:49:22.852Z"
+  },
+  "nuvem-de-lixo": {
+    "scores": {
+      "potencial": 3
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:51:37.019Z"
+  },
+  "metro-dos-dedos": {
+    "scores": {
+      "potencial": 2
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:52:41.985Z"
+  },
+  "luz-de-bolso": {
+    "scores": {
+      "potencial": 5
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:53:42.254Z"
+  },
+  "jardim-de-pulso": {
+    "scores": {
+      "potencial": 1
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:54:35.624Z"
+  },
+  "corte-de-mare": {
+    "scores": {
+      "potencial": 1
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:55:06.417Z"
+  },
+  "ilha-no-bolso": {
+    "scores": {
+      "potencial": 1
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T20:55:16.731Z"
   }
 }
