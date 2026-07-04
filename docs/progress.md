@@ -7,3 +7,4 @@
 - Direcao escolhida: Markdown primeiro, app depois.
 - Cada conceito promovido deve ter `ficha.md` e `prototype/index.html`.
 - Prototipos devem testar loop jogavel, clareza visual, feedback, ritmo e mood basico.
+- Dashboard MVP aprovado: bancada de avaliacao estatica com `dashboard.html` e `data/games.json`.

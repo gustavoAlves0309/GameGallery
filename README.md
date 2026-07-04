@@ -18,7 +18,10 @@ O objetivo deste repositorio e ajudar a transformar ideias soltas em conceitos t
 
 ```text
 GaleriaCriativa/
+  dashboard.html
   inbox.md
+  data/
+    games.json
   games/
     _template/
       ficha.md
@@ -29,6 +32,20 @@ GaleriaCriativa/
     progress.md
     superpowers/
       specs/
+```
+
+## Dashboard
+
+A dashboard usa `data/games.json`, entao deve ser aberta por um servidor estatico local.
+
+```powershell
+python -m http.server 8000
+```
+
+Depois abra:
+
+```text
+http://localhost:8000/dashboard.html
 ```
 
 ## Promovendo Uma Ideia
@@ -43,6 +60,8 @@ games/meu-game/
 ```
 
 Copie os arquivos de `games/_template/`, preencha a ficha e adapte o prototipo para testar a pergunta central do conceito.
+
+Depois adicione o game em `data/games.json` para ele aparecer na dashboard.
 
 ## Regra De Ouro
 

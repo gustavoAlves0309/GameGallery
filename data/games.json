@@ -1,0 +1,21 @@
+[
+  {
+    "id": "template-prototype",
+    "titulo": "Template Prototype",
+    "status": "conceito",
+    "generos": ["arcade"],
+    "tags": ["template", "canvas", "micro-prototipo"],
+    "pitch": "Loop minimo para testar movimento, coleta, risco e feedback visual.",
+    "playerFantasy": "Ser uma presenca agil tentando sobreviver em uma arena instavel.",
+    "prova": "Testar se mover, coletar pulsos e evitar zonas instaveis ja gera tensao basica.",
+    "coreLoop": [
+      "Mover pelo espaco.",
+      "Coletar pulsos.",
+      "Evitar zonas instaveis.",
+      "Reiniciar e tentar melhorar o score."
+    ],
+    "prototype": "games/_template/prototype/index.html",
+    "ficha": "games/_template/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  }
+]

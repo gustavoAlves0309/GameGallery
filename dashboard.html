@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeria Criativa - Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #141410;
+      --ink: #f2ead8;
+      --muted: #a9a08f;
+      --line: rgba(242, 234, 216, 0.14);
+      --panel: #202018;
+      --panel-strong: #29291f;
+      --field: #161711;
+      --amber: #d9a441;
+      --teal: #75b7a8;
+      --green: #8fae66;
+      --red: #d66b5d;
+      --shadow: 0 18px 55px rgba(0, 0, 0, 0.34);
+      --radius: 8px;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button,
+    a.button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #24261e;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      text-decoration: none;
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+
+    button:hover,
+    a.button:hover {
+      border-color: rgba(217, 164, 65, 0.72);
+      background: #2c2d22;
+      transform: translateY(-1px);
+    }
+
+    button.primary,
+    a.button.primary {
+      background: #3a2d16;
+      border-color: rgba(217, 164, 65, 0.62);
+      color: #ffe9ad;
+    }
+
+    label {
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--field);
+      color: var(--ink);
+      min-height: 38px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(117, 183, 168, 0.8);
+      box-shadow: 0 0 0 3px rgba(117, 183, 168, 0.12);
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.42;
+    }
+
+    .app {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(217, 164, 65, 0.54);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      background: #241d12;
+      color: var(--amber);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3vw, 40px);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(86px, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(32, 32, 24, 0.86);
+      min-width: 86px;
+      padding: 8px 10px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .stat strong {
+      color: var(--ink);
+      display: block;
+      font-size: 20px;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(140px, 0.8fr)) auto;
+      gap: 10px;
+      align-items: end;
+      padding: 14px 0;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--field);
+      padding: 8px 10px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .toggle input {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--amber);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 14px;
+      min-height: calc(100vh - 170px);
+    }
+
+    .sidebar,
+    .detail {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(32, 32, 24, 0.92);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .sidebar {
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .section-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .game-list {
+      overflow: auto;
+      padding: 8px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .game-row {
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: #181a14;
+      color: var(--ink);
+      display: grid;
+      gap: 7px;
+      padding: 11px;
+      text-align: left;
+      min-height: 92px;
+      transform: none;
+    }
+
+    .game-row:hover,
+    .game-row.is-active {
+      border-color: rgba(217, 164, 65, 0.6);
+      background: #232419;
+    }
+
+    .game-title-line {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .score-pill {
+      border-radius: 999px;
+      background: rgba(117, 183, 168, 0.14);
+      color: #b9e5db;
+      border: 1px solid rgba(117, 183, 168, 0.28);
+      padding: 3px 7px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .meta,
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+
+    .chip.status {
+      color: #ffe2a0;
+      border-color: rgba(217, 164, 65, 0.38);
+    }
+
+    .chip.saved {
+      color: #c5dda5;
+      border-color: rgba(143, 174, 102, 0.38);
+    }
+
+    .detail {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+    }
+
+    .detail-header {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .title-stack {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title-stack h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 4vw, 44px);
+      line-height: 1.02;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: end;
+    }
+
+    .detail-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+      gap: 0;
+      overflow: auto;
+    }
+
+    .brief,
+    .evaluation {
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .evaluation {
+      border-left: 1px solid var(--line);
+      background: rgba(22, 23, 17, 0.48);
+    }
+
+    .block {
+      border-bottom: 1px solid rgba(242, 234, 216, 0.09);
+      padding: 0 0 16px;
+      margin: 0 0 16px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .block:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .block h3 {
+      color: #ffe2a0;
+      font-size: 12px;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .block p,
+    .block li {
+      color: #ded5c4;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .loop-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .score-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .score-control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: center;
+    }
+
+    .score-control input {
+      grid-column: 1 / -1;
+      padding: 0;
+      min-height: 22px;
+      accent-color: var(--amber);
+      border: 0;
+      background: transparent;
+    }
+
+    .score-value {
+      width: 30px;
+      height: 28px;
+      border: 1px solid rgba(217, 164, 65, 0.42);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      color: #ffe2a0;
+      background: rgba(217, 164, 65, 0.08);
+      font-weight: 700;
+    }
+
+    .notes-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .export-box {
+      min-height: 190px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-line {
+      min-height: 18px;
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px;
+      line-height: 1.5;
+    }
+
+    .data-state {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1080px) {
+      .toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace,
+      .detail-body {
+        grid-template-columns: 1fr;
+      }
+
+      .evaluation {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        padding: 10px;
+      }
+
+      .topbar,
+      .detail-header,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .actions > * {
+        flex: 1 1 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">G</div>
+        <div>
+          <h1>Galeria Criativa</h1>
+          <p class="subtitle">Bancada de avaliacao de conceitos e micro-prototipos</p>
+        </div>
+      </div>
+      <div class="stats" aria-label="Resumo da galeria">
+        <div class="stat"><span>Games</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>A avaliar</span><strong id="statPending">0</strong></div>
+        <div class="stat"><span>Media</span><strong id="statAverage">-</strong></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Filtros">
+      <label>
+        Busca
+        <input id="searchInput" type="search" placeholder="Titulo, pitch, tag">
+      </label>
+      <label>
+        Status
+        <select id="statusFilter"></select>
+      </label>
+      <label>
+        Tag
+        <select id="tagFilter"></select>
+      </label>
+      <label>
+        Ordenar
+        <select id="sortSelect">
+          <option value="score">Score medio</option>
+          <option value="updated">Atualizacao</option>
+          <option value="title">Titulo</option>
+          <option value="status">Status</option>
+        </select>
+      </label>
+      <label class="toggle">
+        <input id="pendingOnly" type="checkbox">
+        A avaliar
+      </label>
+    </section>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <div class="section-head">
+          <h2>Games</h2>
+          <span id="resultCount" class="data-state">0 itens</span>
+        </div>
+        <div id="gameList" class="game-list"></div>
+      </aside>
+
+      <main id="detail" class="detail" aria-live="polite">
+        <div class="empty">Carregando dashboard...</div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const FALLBACK_GAMES = [
+      {
+        id: "template-prototype",
+        titulo: "Template Prototype",
+        status: "conceito",
+        generos: ["arcade"],
+        tags: ["template", "canvas", "micro-prototipo"],
+        pitch: "Loop minimo para testar movimento, coleta, risco e feedback visual.",
+        playerFantasy: "Ser uma presenca agil tentando sobreviver em uma arena instavel.",
+        prova: "Testar se mover, coletar pulsos e evitar zonas instaveis ja gera tensao basica.",
+        coreLoop: [
+          "Mover pelo espaco.",
+          "Coletar pulsos.",
+          "Evitar zonas instaveis.",
+          "Reiniciar e tentar melhorar o score."
+        ],
+        prototype: "games/_template/prototype/index.html",
+        ficha: "games/_template/ficha.md",
+        ultimaAtualizacao: "2026-07-04"
+      }
+    ];
+
+    const scoreFields = [
+      ["diversao", "Diversao"],
+      ["clareza", "Clareza"],
+      ["potencial", "Potencial"],
+      ["escopo", "Escopo"],
+      ["visualMood", "Visual / Mood"],
+      ["vontade", "Vontade de continuar"]
+    ];
+
+    const noteFields = [
+      ["funcionou", "Funcionou"],
+      ["naoFuncionou", "Nao funcionou"],
+      ["proximoTeste", "Proximo teste"]
+    ];
+
+    const storageKey = "galeriaCriativa.evaluations.v1";
+    const state = {
+      games: [],
+      evaluations: loadEvaluations(),
+      selectedId: null,
+      dataSource: "json"
+    };
+
+    const elements = {
+      detail: document.querySelector("#detail"),
+      gameList: document.querySelector("#gameList"),
+      resultCount: document.querySelector("#resultCount"),
+      statTotal: document.querySelector("#statTotal"),
+      statPending: document.querySelector("#statPending"),
+      statAverage: document.querySelector("#statAverage"),
+      searchInput: document.querySelector("#searchInput"),
+      statusFilter: document.querySelector("#statusFilter"),
+      tagFilter: document.querySelector("#tagFilter"),
+      sortSelect: document.querySelector("#sortSelect"),
+      pendingOnly: document.querySelector("#pendingOnly")
+    };
+
+    init();
+
+    async function init() {
+      try {
+        const response = await fetch("data/games.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        state.games = await response.json();
+      } catch (error) {
+        state.games = FALLBACK_GAMES;
+        state.dataSource = "fallback";
+      }
+
+      normalizeGames();
+      state.selectedId = state.games[0]?.id || null;
+      buildFilters();
+      bindControls();
+      render();
+    }
+
+    function normalizeGames() {
+      state.games = state.games.map((game, index) => ({
+        id: game.id || slugify(game.titulo || "game-" + index),
+        titulo: game.titulo || "Sem titulo",
+        status: game.status || "conceito",
+        generos: Array.isArray(game.generos) ? game.generos : [],
+        tags: Array.isArray(game.tags) ? game.tags : [],
+        pitch: game.pitch || "",
+        playerFantasy: game.playerFantasy || "",
+        prova: game.prova || "",
+        coreLoop: Array.isArray(game.coreLoop) ? game.coreLoop : [],
+        prototype: game.prototype || "",
+        ficha: game.ficha || "",
+        ultimaAtualizacao: game.ultimaAtualizacao || ""
+      }));
+    }
+
+    function bindControls() {
+      elements.searchInput.addEventListener("input", render);
+      elements.statusFilter.addEventListener("change", render);
+      elements.tagFilter.addEventListener("change", render);
+      elements.sortSelect.addEventListener("change", render);
+      elements.pendingOnly.addEventListener("change", render);
+
+      elements.detail.addEventListener("input", (event) => {
+        const input = event.target;
+        if (!input.dataset.field) return;
+
+        const game = selectedGame();
+        if (!game) return;
+
+        const evaluation = getEvaluation(game.id);
+        if (input.dataset.kind === "score") {
+          evaluation.scores[input.dataset.field] = Number(input.value);
+          const value = elements.detail.querySelector(`[data-value="${input.dataset.field}"]`);
+          if (value) value.textContent = input.value;
+        } else {
+          evaluation.notes[input.dataset.field] = input.value;
+        }
+        evaluation.updatedAt = new Date().toISOString();
+        saveEvaluations();
+        refreshDerivedViews();
+      });
+
+      elements.detail.addEventListener("click", async (event) => {
+        const action = event.target.closest("[data-action]");
+        if (!action) return;
+        const game = selectedGame();
+        if (!game) return;
+
+        if (action.dataset.action === "copy-export") {
+          await copyExport();
+        }
+
+        if (action.dataset.action === "clear-evaluation") {
+          delete state.evaluations[game.id];
+          saveEvaluations();
+          render();
+        }
+      });
+    }
+
+    function buildFilters() {
+      const statuses = unique(state.games.map((game) => game.status));
+      const tags = unique(state.games.flatMap((game) => game.tags));
+      fillSelect(elements.statusFilter, "Todos", statuses);
+      fillSelect(elements.tagFilter, "Todas", tags);
+    }
+
+    function fillSelect(select, allLabel, values) {
+      select.innerHTML = "";
+      const all = document.createElement("option");
+      all.value = "";
+      all.textContent = allLabel;
+      select.appendChild(all);
+      for (const value of values) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      }
+    }
+
+    function render() {
+      const filtered = filteredGames();
+      if (!filtered.some((game) => game.id === state.selectedId)) {
+        state.selectedId = filtered[0]?.id || state.games[0]?.id || null;
+      }
+      renderStats(filtered);
+      renderList(filtered);
+      renderDetail();
+    }
+
+    function filteredGames() {
+      const search = elements.searchInput.value.trim().toLowerCase();
+      const status = elements.statusFilter.value;
+      const tag = elements.tagFilter.value;
+      const pendingOnly = elements.pendingOnly.checked;
+
+      const list = state.games.filter((game) => {
+        const haystack = [
+          game.titulo,
+          game.status,
+          game.pitch,
+          game.playerFantasy,
+          game.prova,
+          ...game.tags,
+          ...game.generos
+        ].join(" ").toLowerCase();
+
+        if (search && !haystack.includes(search)) return false;
+        if (status && game.status !== status) return false;
+        if (tag && !game.tags.includes(tag)) return false;
+        if (pendingOnly && hasEvaluation(game.id)) return false;
+        return true;
+      });
+
+      return list.sort((a, b) => compareGames(a, b, elements.sortSelect.value));
+    }
+
+    function compareGames(a, b, mode) {
+      if (mode === "title") return a.titulo.localeCompare(b.titulo);
+      if (mode === "status") return a.status.localeCompare(b.status) || a.titulo.localeCompare(b.titulo);
+      if (mode === "updated") return (b.ultimaAtualizacao || "").localeCompare(a.ultimaAtualizacao || "");
+      return averageScore(b.id) - averageScore(a.id) || a.titulo.localeCompare(b.titulo);
+    }
+
+    function renderStats(filtered) {
+      const averages = state.games.map((game) => averageScore(game.id)).filter((score) => score > 0);
+      const globalAverage = averages.length ? (averages.reduce((sum, score) => sum + score, 0) / averages.length).toFixed(1) : "-";
+      elements.statTotal.textContent = state.games.length;
+      elements.statPending.textContent = state.games.filter((game) => !hasEvaluation(game.id)).length;
+      elements.statAverage.textContent = globalAverage;
+      elements.resultCount.textContent = filtered.length + (filtered.length === 1 ? " item" : " itens");
+    }
+
+    function renderList(games) {
+      elements.gameList.innerHTML = "";
+      if (!games.length) {
+        elements.gameList.innerHTML = '<div class="empty">Nenhum game encontrado.</div>';
+        return;
+      }
+
+      for (const game of games) {
+        const button = document.createElement("button");
+        button.className = "game-row" + (game.id === state.selectedId ? " is-active" : "");
+        button.type = "button";
+        button.addEventListener("click", () => {
+          state.selectedId = game.id;
+          render();
+        });
+
+        const score = averageScore(game.id);
+        const saved = hasEvaluation(game.id);
+        button.innerHTML = `
+          <div class="game-title-line">
+            <div class="game-title">${escapeHtml(game.titulo)}</div>
+            <span class="score-pill">${score ? score.toFixed(1) : "-"}</span>
+          </div>
+          <div class="meta">
+            <span class="chip status">${escapeHtml(game.status)}</span>
+            ${saved ? '<span class="chip saved">rascunho</span>' : '<span class="chip">a avaliar</span>'}
+          </div>
+          <div class="tags">${game.tags.slice(0, 4).map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("")}</div>
+        `;
+        elements.gameList.appendChild(button);
+      }
+    }
+
+    function renderDetail() {
+      const game = selectedGame();
+      if (!game) {
+        elements.detail.innerHTML = '<div class="empty">Nenhum game selecionado.</div>';
+        return;
+      }
+
+      const evaluation = getEvaluation(game.id);
+      const exportMarkdown = buildExportMarkdown(game, evaluation);
+      const dataState = state.dataSource === "fallback"
+        ? "data/games.json indisponivel; usando dados embutidos"
+        : "data/games.json";
+
+      elements.detail.innerHTML = `
+        <div class="detail-header">
+          <div class="title-stack">
+            <div class="meta">
+              <span class="chip status">${escapeHtml(game.status)}</span>
+              ${game.generos.map((genre) => `<span class="chip">${escapeHtml(genre)}</span>`).join("")}
+              <span class="chip">${escapeHtml(game.ultimaAtualizacao || "sem data")}</span>
+            </div>
+            <h2>${escapeHtml(game.titulo)}</h2>
+            <p class="subtitle">${escapeHtml(game.pitch || "Sem pitch cadastrado.")}</p>
+            <div class="data-state">${escapeHtml(dataState)}</div>
+          </div>
+          <div class="actions">
+            ${game.prototype ? `<a class="button primary" href="${escapeAttribute(game.prototype)}" target="_blank" rel="noreferrer">Abrir prototipo</a>` : ""}
+            ${game.ficha ? `<a class="button" href="${escapeAttribute(game.ficha)}" target="_blank" rel="noreferrer">Abrir ficha</a>` : ""}
+          </div>
+        </div>
+        <div class="detail-body">
+          <section class="brief">
+            ${detailBlock("Player Fantasy", game.playerFantasy)}
+            ${detailBlock("O Que Este Prototipo Tenta Provar", game.prova)}
+            <div class="block">
+              <h3>Core Loop</h3>
+              ${game.coreLoop.length ? `<ol class="loop-list">${game.coreLoop.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>` : "<p>Nao cadastrado.</p>"}
+            </div>
+            <div class="block">
+              <h3>Tags</h3>
+              <div class="tags">${game.tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("") || '<span class="chip">sem tags</span>'}</div>
+            </div>
+          </section>
+          <section class="evaluation">
+            <div class="block">
+              <h3>Avaliacao</h3>
+              <div class="score-grid">
+                ${scoreFields.map(([field, label]) => scoreControl(field, label, evaluation.scores[field] ?? 0)).join("")}
+              </div>
+            </div>
+            <div class="block">
+              <h3>Comentarios</h3>
+              <div class="notes-grid">
+                ${noteFields.map(([field, label]) => noteControl(field, label, evaluation.notes[field] || "")).join("")}
+              </div>
+            </div>
+            <div class="block">
+              <h3>Exportar Markdown</h3>
+              <textarea id="exportBox" class="export-box" readonly>${escapeHtml(exportMarkdown)}</textarea>
+              <div class="actions">
+                <button type="button" class="primary" data-action="copy-export">Copiar Markdown</button>
+                <button type="button" data-action="clear-evaluation">Limpar rascunho</button>
+              </div>
+              <div id="copyStatus" class="status-line"></div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function detailBlock(title, content) {
+      return `
+        <div class="block">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(content || "Nao cadastrado.")}</p>
+        </div>
+      `;
+    }
+
+    function scoreControl(field, label, value) {
+      return `
+        <label class="score-control">
+          <span>${escapeHtml(label)}</span>
+          <span class="score-value" data-value="${field}">${value}</span>
+          <input type="range" min="0" max="5" step="1" value="${value}" data-kind="score" data-field="${field}" aria-label="${escapeAttribute(label)}">
+        </label>
+      `;
+    }
+
+    function noteControl(field, label, value) {
+      return `
+        <label>
+          ${escapeHtml(label)}
+          <textarea data-kind="note" data-field="${field}">${escapeHtml(value)}</textarea>
+        </label>
+      `;
+    }
+
+    function refreshDerivedViews() {
+      const game = selectedGame();
+      if (!game) return;
+      const exportBox = document.querySelector("#exportBox");
+      if (exportBox) exportBox.value = buildExportMarkdown(game, getEvaluation(game.id));
+      renderStats(filteredGames());
+      renderList(filteredGames());
+    }
+
+    function selectedGame() {
+      return state.games.find((game) => game.id === state.selectedId);
+    }
+
+    function getEvaluation(id) {
+      if (!state.evaluations[id]) {
+        state.evaluations[id] = {
+          scores: {},
+          notes: {},
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return state.evaluations[id];
+    }
+
+    function hasEvaluation(id) {
+      const evaluation = state.evaluations[id];
+      if (!evaluation) return false;
+      const hasScore = scoreFields.some(([field]) => Number(evaluation.scores?.[field]) > 0);
+      const hasNote = noteFields.some(([field]) => String(evaluation.notes?.[field] || "").trim());
+      return hasScore || hasNote;
+    }
+
+    function averageScore(id) {
+      const evaluation = state.evaluations[id];
+      if (!evaluation) return 0;
+      const values = scoreFields
+        .map(([field]) => Number(evaluation.scores?.[field] || 0))
+        .filter((value) => value > 0);
+      if (!values.length) return 0;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function buildExportMarkdown(game, evaluation) {
+      const scoreLine = (field, label) => `- ${label}: ${evaluation.scores[field] ?? ""}`;
+      const noteLine = (field, label) => `- ${label}: ${evaluation.notes[field] || ""}`;
+      return [
+        "## Avaliacao Do Prototipo",
+        "",
+        "Score rapido:",
+        ...scoreFields.map(([field, label]) => scoreLine(field, label)),
+        "",
+        "Notas:",
+        ...noteFields.map(([field, label]) => noteLine(field, label)),
+        "",
+        `Ultima avaliacao local: ${formatDateTime(evaluation.updatedAt)}`,
+        `Game: ${game.titulo}`
+      ].join("\n");
+    }
+
+    async function copyExport() {
+      const exportBox = document.querySelector("#exportBox");
+      const copyStatus = document.querySelector("#copyStatus");
+      if (!exportBox || !copyStatus) return;
+
+      try {
+        await navigator.clipboard.writeText(exportBox.value);
+        copyStatus.textContent = "Markdown copiado.";
+      } catch (error) {
+        exportBox.focus();
+        exportBox.select();
+        document.execCommand("copy");
+        copyStatus.textContent = "Markdown selecionado para copia.";
+      }
+    }
+
+    function loadEvaluations() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveEvaluations() {
+      localStorage.setItem(storageKey, JSON.stringify(state.evaluations));
+    }
+
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function slugify(value) {
+      return String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replace(/`/g, "&#096;");
+    }
+  </script>
+</body>
+</html>
