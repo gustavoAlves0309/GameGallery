@@ -225,7 +225,7 @@
       display: grid;
       grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
       gap: 14px;
-      min-height: calc(100vh - 170px);
+      height: calc(100vh - 170px);
     }
 
     .sidebar,
@@ -235,12 +235,13 @@
       background: rgba(32, 32, 24, 0.92);
       box-shadow: var(--shadow);
       min-width: 0;
+      min-height: 0;
     }
 
     .sidebar {
       overflow: hidden;
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
     }
 
     .section-head {
@@ -259,10 +260,13 @@
 
     .game-list {
       overflow: auto;
+      min-height: 0;
       padding: 8px;
       display: grid;
       align-content: start;
       gap: 8px;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
     }
 
     .game-row {
@@ -492,6 +496,15 @@
       .workspace,
       .detail-body {
         grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        height: auto;
+        min-height: calc(100vh - 170px);
+      }
+
+      .sidebar {
+        max-height: 52vh;
       }
 
       .evaluation {
