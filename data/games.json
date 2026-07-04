@@ -40,7 +40,7 @@
   {
     "id": "mascara-de-fase",
     "titulo": "Mascara de Fase",
-    "status": "conceito",
+    "status": "prototipo",
     "generos": ["stealth", "puzzle", "acao"],
     "tags": ["mascara", "percepcao", "sensores", "fase"],
     "pitch": "Um stealth puzzle em que mascaras nao mudam voce, mudam o que o mundo consegue medir sobre voce.",
@@ -52,14 +52,14 @@
       "Cruzar zonas perigosas explorando cegueiras especificas.",
       "Roubar uma chave de fase e escapar antes do sistema recalibrar."
     ],
-    "prototype": "",
+    "prototype": "games/mascara-de-fase/prototype/index.html",
     "ficha": "games/mascara-de-fase/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
   },
   {
     "id": "inventario-vivo",
     "titulo": "Inventario Vivo",
-    "status": "conceito",
+    "status": "prototipo",
     "generos": ["estrategia", "deckbuilder", "survival"],
     "tags": ["inventario", "genetico", "organismo", "grid"],
     "pitch": "Um survival tatico em que seu inventario e um organismo mutante: itens crescem, competem por espaco e desenvolvem instintos.",
@@ -71,14 +71,14 @@
       "Usar itens em encontros curtos.",
       "Escolher quais mutacoes aceitar antes da proxima expedicao."
     ],
-    "prototype": "",
+    "prototype": "games/inventario-vivo/prototype/index.html",
     "ficha": "games/inventario-vivo/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
   },
   {
     "id": "ultimo-trem-de-dados",
     "titulo": "Ultimo Trem de Dados",
-    "status": "conceito",
+    "status": "prototipo",
     "generos": ["ritmo", "logistica", "puzzle"],
     "tags": ["musica", "trens", "sinais", "roteamento"],
     "pitch": "Um jogo de ritmo-logistica em que rotas ferroviarias sao compostas como acordes: cada nota abre uma chave, atrasa um trem ou salva uma carga.",
@@ -90,7 +90,7 @@
       "Criar combos de entrega sem causar colisao.",
       "Aumentar o arranjo conforme novas linhas entram na musica."
     ],
-    "prototype": "",
+    "prototype": "games/ultimo-trem-de-dados/prototype/index.html",
     "ficha": "games/ultimo-trem-de-dados/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
   },
@@ -173,7 +173,7 @@
   {
     "id": "cartografo-do-sono",
     "titulo": "Cartografo do Sono",
-    "status": "conceito",
+    "status": "prototipo",
     "generos": ["exploracao", "narrativa", "puzzle"],
     "tags": ["dreamcore", "mapa", "memoria", "emergente"],
     "pitch": "Um jogo de exploracao em que voce mapeia sonhos recorrentes, mas cada anotacao muda a geografia da noite seguinte.",
@@ -185,7 +185,7 @@
       "Voltar ao sonho e ver a geografia reinterpretar suas certezas.",
       "Usar contradicoes do mapa para abrir passagens."
     ],
-    "prototype": "",
+    "prototype": "games/cartografo-do-sono/prototype/index.html",
     "ficha": "games/cartografo-do-sono/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
   }

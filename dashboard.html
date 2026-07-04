@@ -617,6 +617,10 @@
       ["vontade", "Vontade de continuar"]
     ];
 
+    const conceptScoreFields = [
+      ["potencial", "Potencial"]
+    ];
+
     const noteFields = [
       ["funcionou", "Funcionou"],
       ["naoFuncionou", "Nao funcionou"],
@@ -628,7 +632,9 @@
       games: [],
       evaluations: loadEvaluations(),
       selectedId: null,
-      dataSource: "json"
+      dataSource: "json",
+      evaluationSource: "localStorage",
+      canWriteEvaluations: false
     };
 
     const elements = {
@@ -656,6 +662,8 @@
         state.games = FALLBACK_GAMES;
         state.dataSource = "fallback";
       }
+
+      state.evaluations = mergeEvaluations(await loadSharedEvaluations(), state.evaluations);
 
       normalizeGames();
       state.selectedId = state.games[0]?.id || null;
@@ -704,7 +712,7 @@
           evaluation.notes[input.dataset.field] = input.value;
         }
         evaluation.updatedAt = new Date().toISOString();
-        saveEvaluations();
+        void saveEvaluations();
         refreshDerivedViews();
       });
 
@@ -720,8 +728,12 @@
 
         if (action.dataset.action === "clear-evaluation") {
           delete state.evaluations[game.id];
-          saveEvaluations();
+          void saveEvaluations();
           render();
+        }
+
+        if (action.dataset.action === "copy-evaluations-json") {
+          await copyEvaluationsJson();
         }
       });
     }
@@ -841,10 +853,11 @@
       }
 
       const evaluation = getEvaluation(game.id);
+      const activeScoreFields = scoreFieldsFor(game);
       const exportMarkdown = buildExportMarkdown(game, evaluation);
       const dataState = state.dataSource === "fallback"
         ? "data/games.json indisponivel; usando dados embutidos"
-        : "data/games.json";
+        : `data/games.json + ${state.evaluationSource}${state.canWriteEvaluations ? " (salvando em arquivo)" : ""}`;
 
       elements.detail.innerHTML = `
         <div class="detail-header">
@@ -880,7 +893,7 @@
             <div class="block">
               <h3>Avaliacao</h3>
               <div class="score-grid">
-                ${scoreFields.map(([field, label]) => scoreControl(field, label, evaluation.scores[field] ?? 0)).join("")}
+                ${activeScoreFields.map(([field, label]) => scoreControl(field, label, evaluation.scores[field] ?? 0)).join("")}
               </div>
             </div>
             <div class="block">
@@ -894,6 +907,7 @@
               <textarea id="exportBox" class="export-box" readonly>${escapeHtml(exportMarkdown)}</textarea>
               <div class="actions">
                 <button type="button" class="primary" data-action="copy-export">Copiar Markdown</button>
+                <button type="button" data-action="copy-evaluations-json">Copiar JSON</button>
                 <button type="button" data-action="clear-evaluation">Limpar rascunho</button>
               </div>
               <div id="copyStatus" class="status-line"></div>
@@ -944,6 +958,10 @@
       return state.games.find((game) => game.id === state.selectedId);
     }
 
+    function scoreFieldsFor(game) {
+      return game?.status === "conceito" ? conceptScoreFields : scoreFields;
+    }
+
     function getEvaluation(id) {
       if (!state.evaluations[id]) {
         state.evaluations[id] = {
@@ -956,17 +974,19 @@
     }
 
     function hasEvaluation(id) {
+      const game = state.games.find((item) => item.id === id);
       const evaluation = state.evaluations[id];
       if (!evaluation) return false;
-      const hasScore = scoreFields.some(([field]) => Number(evaluation.scores?.[field]) > 0);
+      const hasScore = scoreFieldsFor(game).some(([field]) => Number(evaluation.scores?.[field]) > 0);
       const hasNote = noteFields.some(([field]) => String(evaluation.notes?.[field] || "").trim());
       return hasScore || hasNote;
     }
 
     function averageScore(id) {
+      const game = state.games.find((item) => item.id === id);
       const evaluation = state.evaluations[id];
       if (!evaluation) return 0;
-      const values = scoreFields
+      const values = scoreFieldsFor(game)
         .map(([field]) => Number(evaluation.scores?.[field] || 0))
         .filter((value) => value > 0);
       if (!values.length) return 0;
@@ -974,13 +994,14 @@
     }
 
     function buildExportMarkdown(game, evaluation) {
+      const activeScoreFields = scoreFieldsFor(game);
       const scoreLine = (field, label) => `- ${label}: ${evaluation.scores[field] ?? ""}`;
       const noteLine = (field, label) => `- ${label}: ${evaluation.notes[field] || ""}`;
       return [
-        "## Avaliacao Do Prototipo",
+        game.status === "conceito" ? "## Avaliacao Do Conceito" : "## Avaliacao Do Prototipo",
         "",
         "Score rapido:",
-        ...scoreFields.map(([field, label]) => scoreLine(field, label)),
+        ...activeScoreFields.map(([field, label]) => scoreLine(field, label)),
         "",
         "Notas:",
         ...noteFields.map(([field, label]) => noteLine(field, label)),
@@ -1006,6 +1027,18 @@
       }
     }
 
+    async function copyEvaluationsJson() {
+      const copyStatus = document.querySelector("#copyStatus");
+      const payload = JSON.stringify(state.evaluations, null, 2);
+
+      try {
+        await navigator.clipboard.writeText(payload);
+        if (copyStatus) copyStatus.textContent = "Snapshot JSON copiado.";
+      } catch (error) {
+        if (copyStatus) copyStatus.textContent = "Nao foi possivel copiar o JSON automaticamente.";
+      }
+    }
+
     function loadEvaluations() {
       try {
         return JSON.parse(localStorage.getItem(storageKey)) || {};
@@ -1014,8 +1047,64 @@
       }
     }
 
-    function saveEvaluations() {
+    async function loadSharedEvaluations() {
+      const sources = [
+        ["/api/evaluations", "data/evaluations.json"],
+        ["data/evaluations.json", "data/evaluations.json"]
+      ];
+
+      for (const [url, label] of sources) {
+        try {
+          const response = await fetch(url, { cache: "no-store" });
+          if (!response.ok) continue;
+          const data = await response.json();
+          state.evaluationSource = label;
+          state.canWriteEvaluations = url === "/api/evaluations";
+          return data && typeof data === "object" ? data : {};
+        } catch (error) {
+          // Keep trying fallback sources.
+        }
+      }
+      return {};
+    }
+
+    function mergeEvaluations(shared, local) {
+      const merged = structuredCloneSafe(shared || {});
+      for (const [id, evaluation] of Object.entries(local || {})) {
+        merged[id] = {
+          scores: {
+            ...(merged[id]?.scores || {}),
+            ...(evaluation?.scores || {})
+          },
+          notes: {
+            ...(merged[id]?.notes || {}),
+            ...(evaluation?.notes || {})
+          },
+          updatedAt: evaluation?.updatedAt || merged[id]?.updatedAt || new Date().toISOString()
+        };
+      }
+      return merged;
+    }
+
+    function structuredCloneSafe(value) {
+      return JSON.parse(JSON.stringify(value || {}));
+    }
+
+    async function saveEvaluations() {
       localStorage.setItem(storageKey, JSON.stringify(state.evaluations));
+      if (!state.canWriteEvaluations) return;
+
+      try {
+        const response = await fetch("/api/evaluations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.evaluations)
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        state.evaluationSource = "data/evaluations.json";
+      } catch (error) {
+        state.canWriteEvaluations = false;
+      }
     }
 
     function unique(values) {

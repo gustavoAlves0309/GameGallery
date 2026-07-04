@@ -1,12 +1,12 @@
 ---
 titulo: Ultimo Trem de Dados
-status: conceito
+status: prototipo
 generos: [ritmo, logistica, puzzle]
 tags: [musica, trens, sinais, roteamento]
 plataformas: [web]
 data_criacao: 2026-07-04
 ultima_atualizacao: 2026-07-04
-prototipo:
+prototipo: prototype/index.html
 ---
 
 # Ultimo Trem de Dados

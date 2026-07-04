@@ -1,12 +1,12 @@
 ---
 titulo: Mascara de Fase
-status: conceito
+status: prototipo
 generos: [stealth, puzzle, acao]
 tags: [mascara, percepcao, sensores, fase]
 plataformas: [web]
 data_criacao: 2026-07-04
 ultima_atualizacao: 2026-07-04
-prototipo:
+prototipo: prototype/index.html
 ---
 
 # Mascara de Fase

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mascara de Fase - Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090d;
+      --ink: #f7f0df;
+      --muted: #9da8aa;
+      --gold: #f0c15a;
+      --cyan: #65d8ff;
+      --red: #ff5964;
+      --violet: #bd8cff;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        radial-gradient(circle at 20% 15%, rgba(101,216,255,.18), transparent 30rem),
+        radial-gradient(circle at 86% 78%, rgba(189,140,255,.16), transparent 28rem),
+        var(--bg);
+      background-size: 44px 44px, 44px 44px, auto, auto, auto;
+      color: var(--ink);
+    }
+
+    main {
+      width: min(1180px, 100vw);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 4vw, 48px);
+      line-height: 1;
+    }
+
+    .sub, .readout {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    .meters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .pill {
+      min-width: 92px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 8px;
+      background: rgba(7,9,13,.72);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .pill strong {
+      display: block;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      background: #0b1017;
+      box-shadow: 0 24px 70px rgba(0,0,0,.42);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .controls b { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hud">
+      <div>
+        <h1>Mascara de Fase</h1>
+        <div class="sub">Troque sua assinatura fisica para atravessar sensores, roubar a chave de fase e escapar antes da recalibracao.</div>
+      </div>
+      <div class="meters">
+        <div class="pill">Mascara<strong id="maskName">Vazio</strong></div>
+        <div class="pill">Alerta<strong id="alertText">0%</strong></div>
+        <div class="pill">Tempo<strong id="timeText">0.0</strong></div>
+      </div>
+    </section>
+    <canvas id="game" width="1280" height="720" aria-label="Prototype canvas"></canvas>
+    <div class="controls">
+      <span><b>WASD/setas</b> mover</span>
+      <span><b>1</b> Vazio ignora laser azul</span>
+      <span><b>2</b> Frio ignora sensor termico vermelho</span>
+      <span><b>3</b> Eco abre portas violetas, mas faz ruido</span>
+      <span><b>R</b> reiniciar</span>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const maskName = document.querySelector("#maskName");
+    const alertText = document.querySelector("#alertText");
+    const timeText = document.querySelector("#timeText");
+    const keys = new Set();
+
+    const masks = [
+      { id: 0, name: "Vazio", color: "#65d8ff", note: "laser" },
+      { id: 1, name: "Frio", color: "#f0c15a", note: "termico" },
+      { id: 2, name: "Eco", color: "#bd8cff", note: "porta" }
+    ];
+
+    const player = { x: 112, y: 610, r: 13, speed: 205, mask: 0, key: false };
+    const exit = { x: 1165, y: 92, w: 62, h: 78 };
+    const keyShard = { x: 985, y: 572, r: 13, taken: false };
+    const walls = [
+      [0, 0, 1280, 24], [0, 696, 1280, 24], [0, 0, 24, 720], [1256, 0, 24, 720],
+      [210, 110, 34, 485], [380, 0, 32, 448], [540, 270, 32, 426],
+      [705, 90, 32, 476], [875, 250, 32, 470], [1030, 0, 32, 425],
+      [240, 110, 172, 30], [570, 270, 167, 30], [907, 250, 153, 30],
+      [1062, 425, 194, 30]
+    ];
+
+    const doors = [
+      { x: 380, y: 448, w: 32, h: 96 },
+      { x: 705, y: 566, w: 32, h: 116 },
+      { x: 1030, y: 425, w: 32, h: 126 }
+    ];
+
+    const sensors = [
+      { type: "laser", x1: 246, y1: 186, x2: 548, y2: 254, phase: 0 },
+      { type: "thermal", x: 470, y: 585, r: 86, phase: 1.3 },
+      { type: "laser", x1: 742, y1: 145, x2: 1026, y2: 214, phase: 2.6 },
+      { type: "thermal", x: 955, y: 382, r: 96, phase: 4.1 },
+      { type: "sound", x: 820, y: 612, r: 70, phase: 2.9 }
+    ];
+
+    const dust = Array.from({ length: 95 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      s: 0.4 + Math.random() * 1.4,
+      a: 0.12 + Math.random() * 0.35
+    }));
+
+    let alertLevel = 0;
+    let elapsed = 0;
+    let state = "play";
+    let last = performance.now();
+
+    function reset() {
+      player.x = 112;
+      player.y = 610;
+      player.mask = 0;
+      player.key = false;
+      keyShard.taken = false;
+      alertLevel = 0;
+      elapsed = 0;
+      state = "play";
+    }
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function circleRect(circle, rect) {
+      const cx = Math.max(rect.x, Math.min(circle.x, rect.x + rect.w));
+      const cy = Math.max(rect.y, Math.min(circle.y, rect.y + rect.h));
+      return Math.hypot(circle.x - cx, circle.y - cy) < circle.r;
+    }
+
+    function lineDistance(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+      const x = x1 + t * dx;
+      const y = y1 + t * dy;
+      return Math.hypot(px - x, py - y);
+    }
+
+    function collides(x, y) {
+      const body = { x, y, r: player.r };
+      const rect = { x: x - player.r, y: y - player.r, w: player.r * 2, h: player.r * 2 };
+      for (const wall of walls) {
+        if (circleRect(body, { x: wall[0], y: wall[1], w: wall[2], h: wall[3] })) return true;
+      }
+      if (player.mask !== 2) {
+        for (const door of doors) {
+          if (circleRect(body, door)) return true;
+        }
+      }
+      return rect.x < 0 || rect.y < 0 || rect.x + rect.w > canvas.width || rect.y + rect.h > canvas.height;
+    }
+
+    function update(dt) {
+      if (state !== "play") return;
+      elapsed += dt;
+
+      let ax = 0;
+      let ay = 0;
+      if (keys.has("a") || keys.has("arrowleft")) ax -= 1;
+      if (keys.has("d") || keys.has("arrowright")) ax += 1;
+      if (keys.has("w") || keys.has("arrowup")) ay -= 1;
+      if (keys.has("s") || keys.has("arrowdown")) ay += 1;
+      const len = Math.hypot(ax, ay) || 1;
+      const speed = player.speed * (player.mask === 2 ? 0.86 : 1);
+      const nx = player.x + (ax / len) * speed * dt;
+      const ny = player.y + (ay / len) * speed * dt;
+      if (!collides(nx, player.y)) player.x = nx;
+      if (!collides(player.x, ny)) player.y = ny;
+
+      const detected = sensorPressure();
+      alertLevel = Math.max(0, alertLevel + detected * dt * 36 - dt * 10);
+      if (alertLevel >= 100) state = "caught";
+
+      if (!keyShard.taken && Math.hypot(player.x - keyShard.x, player.y - keyShard.y) < player.r + keyShard.r) {
+        keyShard.taken = true;
+        player.key = true;
+        alertLevel = Math.max(0, alertLevel - 22);
+      }
+
+      if (player.key && rectsOverlap({ x: player.x - player.r, y: player.y - player.r, w: player.r * 2, h: player.r * 2 }, exit)) {
+        state = "win";
+      }
+    }
+
+    function sensorPressure() {
+      let pressure = player.mask === 2 ? 0.26 : 0;
+      for (const sensor of sensors) {
+        if (sensor.type === "laser") {
+          const sweep = Math.sin(elapsed * 1.45 + sensor.phase) * 38;
+          const d = lineDistance(player.x, player.y, sensor.x1, sensor.y1 + sweep, sensor.x2, sensor.y2 - sweep);
+          if (d < 12 && player.mask !== 0) pressure += 2.7;
+        }
+        if (sensor.type === "thermal") {
+          const r = sensor.r + Math.sin(elapsed * 2 + sensor.phase) * 10;
+          if (Math.hypot(player.x - sensor.x, player.y - sensor.y) < r && player.mask !== 1) pressure += 1.9;
+        }
+        if (sensor.type === "sound") {
+          const r = sensor.r + Math.sin(elapsed * 3 + sensor.phase) * 16;
+          if (Math.hypot(player.x - sensor.x, player.y - sensor.y) < r && player.mask === 2) pressure += 2.3;
+        }
+      }
+      return pressure;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawRoom();
+      drawSensors();
+      drawObjects();
+      drawPlayer();
+      drawOverlay();
+      maskName.textContent = masks[player.mask].name;
+      alertText.textContent = Math.round(alertLevel) + "%";
+      timeText.textContent = elapsed.toFixed(1);
+    }
+
+    function drawRoom() {
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, "#101925");
+      g.addColorStop(1, "#080b11");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of dust) {
+        ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+        ctx.fillRect((p.x + elapsed * p.s * 8) % canvas.width, p.y, p.s, p.s);
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,.045)";
+      ctx.lineWidth = 1;
+      for (let x = 24; x < canvas.width; x += 42) {
+        ctx.beginPath();
+        ctx.moveTo(x, 24);
+        ctx.lineTo(x, 696);
+        ctx.stroke();
+      }
+      for (let y = 24; y < canvas.height; y += 42) {
+        ctx.beginPath();
+        ctx.moveTo(24, y);
+        ctx.lineTo(1256, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#11151d";
+      ctx.strokeStyle = "rgba(240,193,90,.18)";
+      ctx.lineWidth = 2;
+      for (const wall of walls) {
+        ctx.fillRect(wall[0], wall[1], wall[2], wall[3]);
+        ctx.strokeRect(wall[0] + .5, wall[1] + .5, wall[2] - 1, wall[3] - 1);
+      }
+
+      for (const door of doors) {
+        ctx.fillStyle = player.mask === 2 ? "rgba(189,140,255,.15)" : "rgba(189,140,255,.42)";
+        ctx.fillRect(door.x, door.y, door.w, door.h);
+        ctx.strokeStyle = "#bd8cff";
+        ctx.strokeRect(door.x + .5, door.y + .5, door.w - 1, door.h - 1);
+      }
+
+      ctx.fillStyle = player.key ? "rgba(143,255,196,.16)" : "rgba(255,255,255,.05)";
+      ctx.strokeStyle = player.key ? "#8fffc4" : "rgba(255,255,255,.18)";
+      ctx.fillRect(exit.x, exit.y, exit.w, exit.h);
+      ctx.strokeRect(exit.x, exit.y, exit.w, exit.h);
+    }
+
+    function drawSensors() {
+      for (const sensor of sensors) {
+        if (sensor.type === "laser") {
+          const sweep = Math.sin(elapsed * 1.45 + sensor.phase) * 38;
+          const immune = player.mask === 0;
+          ctx.strokeStyle = immune ? "rgba(101,216,255,.18)" : "rgba(101,216,255,.72)";
+          ctx.lineWidth = immune ? 3 : 5;
+          ctx.beginPath();
+          ctx.moveTo(sensor.x1, sensor.y1 + sweep);
+          ctx.lineTo(sensor.x2, sensor.y2 - sweep);
+          ctx.stroke();
+        }
+        if (sensor.type === "thermal") {
+          const r = sensor.r + Math.sin(elapsed * 2 + sensor.phase) * 10;
+          ctx.fillStyle = player.mask === 1 ? "rgba(255,89,100,.08)" : "rgba(255,89,100,.18)";
+          ctx.beginPath();
+          ctx.arc(sensor.x, sensor.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,89,100,.42)";
+          ctx.stroke();
+        }
+        if (sensor.type === "sound") {
+          const r = sensor.r + Math.sin(elapsed * 3 + sensor.phase) * 16;
+          ctx.strokeStyle = player.mask === 2 ? "rgba(189,140,255,.78)" : "rgba(189,140,255,.22)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sensor.x, sensor.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawObjects() {
+      if (!keyShard.taken) {
+        const pulse = Math.sin(elapsed * 5) * 4;
+        ctx.fillStyle = "rgba(240,193,90,.2)";
+        ctx.beginPath();
+        ctx.arc(keyShard.x, keyShard.y, keyShard.r + 18 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f0c15a";
+        ctx.beginPath();
+        ctx.moveTo(keyShard.x, keyShard.y - keyShard.r);
+        ctx.lineTo(keyShard.x + keyShard.r, keyShard.y);
+        ctx.lineTo(keyShard.x, keyShard.y + keyShard.r);
+        ctx.lineTo(keyShard.x - keyShard.r, keyShard.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawPlayer() {
+      const mask = masks[player.mask];
+      ctx.fillStyle = mask.color;
+      ctx.shadowColor = mask.color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#fff7dd";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (player.key) {
+        ctx.strokeStyle = "#f0c15a";
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r + 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function drawOverlay() {
+      ctx.fillStyle = "rgba(0,0,0,.34)";
+      ctx.fillRect(34, 34, 330, 72);
+      ctx.fillStyle = "#f7f0df";
+      ctx.font = "700 18px Trebuchet MS";
+      ctx.fillText(state === "play" ? "Roube a chave e escape." : state === "win" ? "Escape limpo." : "Detectado.", 52, 64);
+      ctx.font = "13px Trebuchet MS";
+      ctx.fillStyle = "#9da8aa";
+      ctx.fillText(`Assinatura atual: ${masks[player.mask].name} / imunidade: ${masks[player.mask].note}`, 52, 88);
+
+      if (state !== "play") {
+        ctx.fillStyle = "rgba(0,0,0,.62)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = state === "win" ? "#8fffc4" : "#ff5964";
+        ctx.font = "700 52px Georgia";
+        ctx.fillText(state === "win" ? "A fase nao te mede mais" : "Sistema recalibrado", canvas.width / 2, 330);
+        ctx.fillStyle = "#f7f0df";
+        ctx.font = "18px Trebuchet MS";
+        ctx.fillText("Pressione R para testar outra rota", canvas.width / 2, 370);
+        ctx.textAlign = "left";
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      keys.add(key);
+      if (key === "1") player.mask = 0;
+      if (key === "2") player.mask = 1;
+      if (key === "3") player.mask = 2;
+      if (key === "r") reset();
+    });
+
+    window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

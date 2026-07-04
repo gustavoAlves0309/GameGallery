@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario Vivo - Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c100d;
+      --ink: #f3ead2;
+      --muted: #a6ad92;
+      --green: #9bca61;
+      --acid: #d7f26b;
+      --red: #df6b58;
+      --violet: #b58bdc;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 25% 20%, rgba(155,202,97,.16), transparent 26rem),
+        radial-gradient(circle at 80% 75%, rgba(181,139,220,.14), transparent 30rem),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 36px 36px, 36px 36px, auto;
+    }
+
+    main {
+      width: min(1180px, 100vw);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 4vw, 48px);
+      line-height: 1;
+    }
+
+    .sub, .controls {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .stat {
+      min-width: 88px;
+      border: 1px solid rgba(243,234,210,.16);
+      border-radius: 8px;
+      background: rgba(0,0,0,.28);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--acid);
+      font-size: 19px;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 1px solid rgba(243,234,210,.16);
+      border-radius: 8px;
+      background: #11170f;
+      box-shadow: 0 24px 70px rgba(0,0,0,.42);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+
+    .controls b { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Inventario Vivo</h1>
+        <div class="sub">Domestique uma mochila-organismo. Mova itens vivos, crie sinergias e sobreviva as mutacoes.</div>
+      </div>
+      <div class="stats">
+        <div class="stat">Turno<strong id="turnText">1</strong></div>
+        <div class="stat">Vigor<strong id="vigorText">0</strong></div>
+        <div class="stat">Ameaca<strong id="threatText">0</strong></div>
+      </div>
+    </header>
+    <canvas id="game" width="1280" height="720" aria-label="Prototype canvas"></canvas>
+    <div class="controls">
+      <span><b>Clique</b> seleciona item</span>
+      <span><b>WASD/setas</b> move item se houver espaco</span>
+      <span><b>Espaco</b> explorar/mutar</span>
+      <span><b>R</b> reiniciar</span>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const turnText = document.querySelector("#turnText");
+    const vigorText = document.querySelector("#vigorText");
+    const threatText = document.querySelector("#threatText");
+    const grid = { x: 92, y: 92, size: 72, cols: 6, rows: 6 };
+    const keys = new Set();
+
+    let items = [];
+    let selectedId = null;
+    let particles = [];
+    let turn = 1;
+    let vigor = 0;
+    let threat = 4;
+    let message = "";
+    let state = "play";
+    let elapsed = 0;
+    let last = performance.now();
+
+    const itemTypes = {
+      fang: { name: "Dente", color: "#df6b58", power: 3, mood: "agressivo" },
+      moss: { name: "Musgo", color: "#9bca61", power: 1, mood: "nutriente" },
+      eye: { name: "Olho", color: "#d7f26b", power: 2, mood: "alerta" },
+      root: { name: "Raiz", color: "#b58bdc", power: 2, mood: "ancora" },
+      shell: { name: "Casca", color: "#7bc5bd", power: 2, mood: "defesa" }
+    };
+
+    function reset() {
+      items = [
+        makeItem("fang", 0, 0, [[0,0],[1,0],[0,1]]),
+        makeItem("moss", 3, 0, [[0,0],[1,0],[1,1]]),
+        makeItem("eye", 1, 3, [[0,0]]),
+        makeItem("root", 4, 3, [[0,0],[0,1],[1,1]]),
+        makeItem("shell", 2, 2, [[0,0],[1,0]])
+      ];
+      selectedId = items[0].id;
+      particles = [];
+      turn = 1;
+      vigor = 0;
+      threat = 4;
+      message = "Arrume a mochila antes da proxima expedicao.";
+      state = "play";
+    }
+
+    function makeItem(type, x, y, cells) {
+      return { id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), type, x, y, cells, pulse: Math.random() * 10 };
+    }
+
+    function occupied(exceptId) {
+      const map = new Map();
+      for (const item of items) {
+        if (item.id === exceptId) continue;
+        for (const [cx, cy] of item.cells) map.set(`${item.x + cx},${item.y + cy}`, item.id);
+      }
+      return map;
+    }
+
+    function canPlace(item, x, y) {
+      const occ = occupied(item.id);
+      for (const [cx, cy] of item.cells) {
+        const gx = x + cx;
+        const gy = y + cy;
+        if (gx < 0 || gy < 0 || gx >= grid.cols || gy >= grid.rows) return false;
+        if (occ.has(`${gx},${gy}`)) return false;
+      }
+      return true;
+    }
+
+    function selectedItem() {
+      return items.find((item) => item.id === selectedId);
+    }
+
+    function moveSelected(dx, dy) {
+      const item = selectedItem();
+      if (!item || state !== "play") return;
+      if (canPlace(item, item.x + dx, item.y + dy)) {
+        item.x += dx;
+        item.y += dy;
+        message = `${itemTypes[item.type].name} reposicionado.`;
+      } else {
+        message = "A mochila contrai e bloqueia esse espaco.";
+        pulse(cellCenter(item.x, item.y).x, cellCenter(item.x, item.y).y, "#df6b58", 26);
+      }
+    }
+
+    function explore() {
+      if (state !== "play") return;
+      const report = scoreInventory();
+      vigor = report.vigor;
+      threat += 2 + Math.floor(turn / 3) - report.defense;
+      threat = Math.max(0, threat);
+      message = report.text;
+
+      if (vigor >= threat) {
+        threat = Math.max(3, threat - 4);
+        message += " A expedicao volta com esporos.";
+        mutate(true);
+      } else {
+        threat += 2;
+        message += " A mochila morde de volta.";
+        mutate(false);
+      }
+
+      turn += 1;
+      if (turn > 8 && threat < 10) state = "win";
+      if (threat >= 15) state = "lost";
+    }
+
+    function scoreInventory() {
+      let raw = 0;
+      let defense = 0;
+      let text = "";
+      for (const item of items) {
+        const type = itemTypes[item.type];
+        raw += type.power;
+        const neighbors = countNeighbors(item);
+        if (item.type === "moss") raw += neighbors;
+        if (item.type === "shell") defense += 1 + neighbors;
+        if (item.type === "eye" && neighbors <= 1) raw += 2;
+        if (item.type === "fang" && neighbors >= 2) raw += 2;
+        if (item.type === "root") defense += neighbors > 0 ? 2 : 0;
+      }
+      text = `Vigor ${raw} contra ameaca ${threat}.`;
+      return { vigor: raw, defense, text };
+    }
+
+    function countNeighbors(item) {
+      const occ = occupied(item.id);
+      const seen = new Set();
+      for (const [cx, cy] of item.cells) {
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const key = `${item.x + cx + dx},${item.y + cy + dy}`;
+          if (occ.has(key)) seen.add(occ.get(key));
+        }
+      }
+      return seen.size;
+    }
+
+    function mutate(success) {
+      const candidates = items.filter((item) => item.cells.length < 4);
+      const item = candidates[Math.floor(Math.random() * candidates.length)] || items[0];
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (const [cx, cy] of [...item.cells]) {
+        for (const [dx, dy] of dirs.sort(() => Math.random() - 0.5)) {
+          const next = [cx + dx, cy + dy];
+          if (item.cells.some(([x, y]) => x === next[0] && y === next[1])) continue;
+          const test = { ...item, cells: [...item.cells, next] };
+          if (canPlace(test, item.x, item.y)) {
+            item.cells = test.cells;
+            const c = cellCenter(item.x + next[0], item.y + next[1]);
+            pulse(c.x, c.y, success ? "#d7f26b" : "#df6b58", 32);
+            return;
+          }
+        }
+      }
+    }
+
+    function cellCenter(x, y) {
+      return { x: grid.x + x * grid.size + grid.size / 2, y: grid.y + y * grid.size + grid.size / 2 };
+    }
+
+    function pulse(x, y, color, size) {
+      particles.push({ x, y, color, size, life: 1 });
+    }
+
+    function update(dt) {
+      elapsed += dt;
+      particles.forEach((p) => p.life -= dt * 1.7);
+      particles = particles.filter((p) => p.life > 0);
+      for (const item of items) item.pulse += dt;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
+      drawGrid();
+      drawItems();
+      drawSidePanel();
+      drawParticles();
+      drawState();
+      turnText.textContent = turn;
+      vigorText.textContent = vigor;
+      threatText.textContent = threat;
+    }
+
+    function drawBackground() {
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, "#151e13");
+      g.addColorStop(1, "#080b08");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(215,242,107,.03)";
+      for (let i = 0; i < 24; i += 1) {
+        ctx.beginPath();
+        ctx.arc(80 + i * 57, 80 + Math.sin(elapsed + i) * 40, 24 + (i % 3) * 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawGrid() {
+      ctx.fillStyle = "rgba(0,0,0,.34)";
+      ctx.fillRect(grid.x - 18, grid.y - 18, grid.cols * grid.size + 36, grid.rows * grid.size + 36);
+      for (let y = 0; y < grid.rows; y += 1) {
+        for (let x = 0; x < grid.cols; x += 1) {
+          const px = grid.x + x * grid.size;
+          const py = grid.y + y * grid.size;
+          ctx.fillStyle = (x + y) % 2 ? "rgba(255,255,255,.035)" : "rgba(255,255,255,.055)";
+          ctx.fillRect(px + 3, py + 3, grid.size - 6, grid.size - 6);
+          ctx.strokeStyle = "rgba(243,234,210,.12)";
+          ctx.strokeRect(px + 3.5, py + 3.5, grid.size - 7, grid.size - 7);
+        }
+      }
+    }
+
+    function drawItems() {
+      for (const item of items) {
+        const type = itemTypes[item.type];
+        const selected = item.id === selectedId;
+        for (const [cx, cy] of item.cells) {
+          const px = grid.x + (item.x + cx) * grid.size;
+          const py = grid.y + (item.y + cy) * grid.size;
+          const wobble = Math.sin(item.pulse * 4 + cx * 2 + cy) * 4;
+          ctx.fillStyle = type.color;
+          ctx.shadowColor = type.color;
+          ctx.shadowBlur = selected ? 22 : 10;
+          rounded(px + 8, py + 8 + wobble, grid.size - 16, grid.size - 16, 16);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = selected ? "#f3ead2" : "rgba(0,0,0,.45)";
+          ctx.lineWidth = selected ? 3 : 2;
+          ctx.stroke();
+          ctx.fillStyle = "rgba(0,0,0,.35)";
+          ctx.beginPath();
+          ctx.arc(px + grid.size / 2, py + grid.size / 2 + wobble, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawSidePanel() {
+      const x = 600;
+      ctx.fillStyle = "rgba(0,0,0,.38)";
+      ctx.fillRect(x, 92, 590, 432);
+      ctx.strokeStyle = "rgba(243,234,210,.12)";
+      ctx.strokeRect(x, 92, 590, 432);
+      ctx.fillStyle = "#f3ead2";
+      ctx.font = "700 27px Georgia";
+      ctx.fillText("Expedicao no estomago da mochila", x + 28, 132);
+      ctx.fillStyle = "#a6ad92";
+      ctx.font = "14px Trebuchet MS";
+      wrap(message, x + 28, 166, 520, 22);
+
+      const selected = selectedItem();
+      if (selected) {
+        const type = itemTypes[selected.type];
+        ctx.fillStyle = type.color;
+        ctx.font = "700 20px Trebuchet MS";
+        ctx.fillText(type.name, x + 28, 260);
+        ctx.fillStyle = "#f3ead2";
+        ctx.font = "14px Trebuchet MS";
+        ctx.fillText(`Instinto: ${type.mood}`, x + 28, 288);
+        ctx.fillText(`Celulas: ${selected.cells.length} / Vizinhos: ${countNeighbors(selected)}`, x + 28, 316);
+      }
+
+      const report = scoreInventory();
+      bar(x + 28, 380, 520, 16, report.vigor / Math.max(report.vigor, threat, 1), "#d7f26b", "vigor previsto");
+      bar(x + 28, 430, 520, 16, threat / 15, "#df6b58", "ameaca");
+    }
+
+    function bar(x, y, w, h, pct, color, label) {
+      ctx.fillStyle = "rgba(255,255,255,.08)";
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w * Math.max(0, Math.min(1, pct)), h);
+      ctx.fillStyle = "#a6ad92";
+      ctx.font = "12px Trebuchet MS";
+      ctx.fillText(label, x, y - 8);
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = p.life;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1.2 - p.life), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawState() {
+      if (state === "play") return;
+      ctx.fillStyle = "rgba(0,0,0,.66)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = "center";
+      ctx.fillStyle = state === "win" ? "#d7f26b" : "#df6b58";
+      ctx.font = "700 52px Georgia";
+      ctx.fillText(state === "win" ? "A mochila aceitou voce" : "A mochila te digeriu", canvas.width / 2, 325);
+      ctx.fillStyle = "#f3ead2";
+      ctx.font = "18px Trebuchet MS";
+      ctx.fillText("Pressione R para reorganizar o organismo.", canvas.width / 2, 365);
+      ctx.textAlign = "left";
+    }
+
+    function rounded(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+    }
+
+    function wrap(text, x, y, maxWidth, lineHeight) {
+      const words = String(text).split(" ");
+      let line = "";
+      for (const word of words) {
+        const test = line + word + " ";
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          line = word + " ";
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    canvas.addEventListener("click", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (event.clientY - rect.top) * (canvas.height / rect.height);
+      for (const item of items) {
+        for (const [cx, cy] of item.cells) {
+          const px = grid.x + (item.x + cx) * grid.size;
+          const py = grid.y + (item.y + cy) * grid.size;
+          if (mx >= px && mx <= px + grid.size && my >= py && my <= py + grid.size) {
+            selectedId = item.id;
+            message = `${itemTypes[item.type].name} esta escutando.`;
+            return;
+          }
+        }
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (keys.has(key)) return;
+      keys.add(key);
+      if (key === "a" || key === "arrowleft") moveSelected(-1, 0);
+      if (key === "d" || key === "arrowright") moveSelected(1, 0);
+      if (key === "w" || key === "arrowup") moveSelected(0, -1);
+      if (key === "s" || key === "arrowdown") moveSelected(0, 1);
+      if (key === " ") {
+        event.preventDefault();
+        explore();
+      }
+      if (key === "r") reset();
+    });
+
+    window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

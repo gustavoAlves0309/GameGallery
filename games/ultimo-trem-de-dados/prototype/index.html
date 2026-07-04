@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultimo Trem de Dados - Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100d;
+      --paper: #f1dfb4;
+      --ink: #fff5dd;
+      --muted: #b8aa8c;
+      --rail: #d6b060;
+      --blue: #6ab7ff;
+      --green: #89d27b;
+      --red: #e46a5d;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(0deg, rgba(241,223,180,.025) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(241,223,180,.025) 0 1px, transparent 1px 28px),
+        radial-gradient(circle at 30% 12%, rgba(214,176,96,.18), transparent 28rem),
+        #11100d;
+    }
+
+    main {
+      width: min(1180px, 100vw);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 4vw, 47px);
+      line-height: 1;
+    }
+
+    .sub, .controls {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .stat {
+      min-width: 86px;
+      border: 1px solid rgba(241,223,180,.18);
+      border-radius: 8px;
+      background: rgba(0,0,0,.28);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      color: var(--paper);
+      display: block;
+      font-size: 19px;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 1px solid rgba(241,223,180,.18);
+      border-radius: 8px;
+      background: #17140f;
+      box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+
+    .controls b { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="top">
+      <div>
+        <h1>Ultimo Trem de Dados</h1>
+        <div class="sub">Toque os sinais no beat. Entregue trens coloridos, evite colisoes e transforme roteamento em musica.</div>
+      </div>
+      <div class="stats">
+        <div class="stat">Entregas<strong id="scoreText">0</strong></div>
+        <div class="stat">Combo<strong id="comboText">0</strong></div>
+        <div class="stat">Beat<strong id="beatText">1</strong></div>
+      </div>
+    </section>
+    <canvas id="game" width="1280" height="720" aria-label="Prototype canvas"></canvas>
+    <div class="controls">
+      <span><b>A/S/D/F</b> alternam sinais no beat</span>
+      <span><b>Espaco</b> pulso manual</span>
+      <span><b>R</b> reiniciar</span>
+      <span>Janela perfeita: perto do anel dourado</span>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const scoreText = document.querySelector("#scoreText");
+    const comboText = document.querySelector("#comboText");
+    const beatText = document.querySelector("#beatText");
+    const keys = new Set();
+
+    const stations = [
+      { id: "blue", x: 1120, y: 150, color: "#6ab7ff" },
+      { id: "green", x: 1120, y: 355, color: "#89d27b" },
+      { id: "red", x: 1120, y: 560, color: "#e46a5d" }
+    ];
+
+    const switches = [
+      { key: "a", x: 260, y: 355, state: 0, flash: 0 },
+      { key: "s", x: 505, y: 355, state: 1, flash: 0 },
+      { key: "d", x: 740, y: 355, state: 0, flash: 0 },
+      { key: "f", x: 930, y: 355, state: 1, flash: 0 }
+    ];
+
+    const routes = [
+      { y: 150, color: "#6ab7ff" },
+      { y: 355, color: "#d6b060" },
+      { y: 560, color: "#89d27b" }
+    ];
+
+    let trains = [];
+    let particles = [];
+    let elapsed = 0;
+    let beat = 0;
+    let beatTimer = 0;
+    let spawnTimer = 0;
+    let score = 0;
+    let combo = 0;
+    let misses = 0;
+    let state = "play";
+    let last = performance.now();
+
+    function reset() {
+      trains = [];
+      particles = [];
+      elapsed = 0;
+      beat = 1;
+      beatTimer = 0;
+      spawnTimer = 0.4;
+      score = 0;
+      combo = 0;
+      misses = 0;
+      state = "play";
+      switches[0].state = 0;
+      switches[1].state = 1;
+      switches[2].state = 0;
+      switches[3].state = 1;
+    }
+
+    function spawnTrain() {
+      const colors = ["blue", "green", "red"];
+      const target = colors[Math.floor(Math.random() * colors.length)];
+      trains.push({
+        x: 42,
+        y: 355,
+        lane: 1,
+        target,
+        speed: 88 + Math.random() * 18 + score * 1.5,
+        phase: Math.random() * 10,
+        delivered: false
+      });
+    }
+
+    function switchLane(train, sw) {
+      if (Math.abs(train.x - sw.x) > 10) return;
+      const dir = sw.state === 0 ? -1 : 1;
+      train.lane = Math.max(0, Math.min(2, train.lane + dir));
+      train.y = routes[train.lane].y;
+      pulse(sw.x, train.y, "#f1dfb4", 18);
+    }
+
+    function toggleSwitch(index, manual) {
+      if (state !== "play") return;
+      const sw = switches[index];
+      const beatQuality = 1 - Math.min(1, Math.abs(beatTimer - 0.5) / 0.5);
+      sw.state = 1 - sw.state;
+      sw.flash = 0.24;
+      if (beatQuality > 0.72 || manual) {
+        combo += 1;
+        pulse(sw.x, sw.y, "#f1dfb4", 28);
+      } else {
+        combo = 0;
+        misses += 1;
+        pulse(sw.x, sw.y, "#e46a5d", 34);
+      }
+    }
+
+    function pulse(x, y, color, size) {
+      particles.push({ x, y, color, size, life: 1 });
+    }
+
+    function update(dt) {
+      if (state !== "play") return;
+      elapsed += dt;
+      beatTimer += dt / 0.72;
+      if (beatTimer >= 1) {
+        beatTimer -= 1;
+        beat += 1;
+        pulse(88, 650, "#d6b060", 18);
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTrain();
+        spawnTimer = Math.max(1.25, 2.25 - score * 0.04);
+      }
+
+      for (const sw of switches) sw.flash = Math.max(0, sw.flash - dt);
+      for (const train of trains) {
+        train.x += train.speed * dt;
+        for (const sw of switches) switchLane(train, sw);
+        const station = stations[train.lane];
+        if (train.x > station.x - 34 && !train.delivered) {
+          train.delivered = true;
+          if (train.target === station.id) {
+            score += 1 + Math.floor(combo / 4);
+            combo += 1;
+            pulse(station.x, station.y, station.color, 42);
+          } else {
+            combo = 0;
+            misses += 1;
+            pulse(station.x, station.y, "#e46a5d", 56);
+          }
+        }
+      }
+      trains = trains.filter((train) => train.x < 1210);
+
+      for (let i = 0; i < trains.length; i += 1) {
+        for (let j = i + 1; j < trains.length; j += 1) {
+          if (trains[i].lane === trains[j].lane && Math.abs(trains[i].x - trains[j].x) < 34) {
+            state = "crash";
+            pulse((trains[i].x + trains[j].x) / 2, trains[i].y, "#e46a5d", 90);
+          }
+        }
+      }
+
+      if (misses >= 5) state = "lost";
+      particles.forEach((p) => p.life -= dt * 1.8);
+      particles = particles.filter((p) => p.life > 0);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawScorePaper();
+      drawRails();
+      drawStations();
+      drawSwitches();
+      drawTrains();
+      drawParticles();
+      drawBeat();
+      drawState();
+      scoreText.textContent = score;
+      comboText.textContent = combo;
+      beatText.textContent = beat;
+    }
+
+    function drawScorePaper() {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, "#1d1912");
+      g.addColorStop(1, "#0f0d0a");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(241,223,180,.05)";
+      for (let y = 72; y < canvas.height; y += 72) {
+        ctx.beginPath();
+        ctx.moveTo(34, y);
+        ctx.lineTo(1245, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawRails() {
+      for (const route of routes) {
+        ctx.strokeStyle = "rgba(214,176,96,.34)";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(34, route.y);
+        ctx.lineTo(1190, route.y);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.15)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([9, 12]);
+        ctx.beginPath();
+        ctx.moveTo(34, route.y);
+        ctx.lineTo(1190, route.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      for (const sw of switches) {
+        ctx.strokeStyle = "rgba(214,176,96,.5)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sw.x - 70, 355);
+        ctx.quadraticCurveTo(sw.x, 355, sw.x + 70, sw.state === 0 ? 150 : 560);
+        ctx.stroke();
+      }
+    }
+
+    function drawStations() {
+      for (const st of stations) {
+        ctx.fillStyle = "rgba(0,0,0,.45)";
+        ctx.fillRect(st.x - 34, st.y - 42, 92, 84);
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(st.x - 34, st.y - 42, 92, 84);
+        ctx.fillStyle = st.color;
+        ctx.font = "700 16px Trebuchet MS";
+        ctx.fillText(st.id.toUpperCase(), st.x - 18, st.y + 5);
+      }
+    }
+
+    function drawSwitches() {
+      for (const sw of switches) {
+        ctx.fillStyle = sw.flash > 0 ? "rgba(241,223,180,.32)" : "rgba(0,0,0,.38)";
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#d6b060";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#fff5dd";
+        ctx.font = "700 20px Trebuchet MS";
+        ctx.textAlign = "center";
+        ctx.fillText(sw.key.toUpperCase(), sw.x, sw.y + 7);
+        ctx.fillStyle = "#b8aa8c";
+        ctx.font = "12px Trebuchet MS";
+        ctx.fillText(sw.state === 0 ? "UP" : "DOWN", sw.x, sw.y + 48);
+        ctx.textAlign = "left";
+      }
+    }
+
+    function drawTrains() {
+      for (const train of trains) {
+        const station = stations.find((s) => s.id === train.target);
+        ctx.save();
+        ctx.translate(train.x, train.y + Math.sin(elapsed * 8 + train.phase) * 2);
+        ctx.fillStyle = station.color;
+        ctx.shadowColor = station.color;
+        ctx.shadowBlur = 12;
+        ctx.fillRect(-22, -12, 44, 24);
+        ctx.fillStyle = "#11100d";
+        ctx.fillRect(-15, -7, 12, 14);
+        ctx.fillRect(5, -7, 12, 14);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255,255,255,.8)";
+        ctx.beginPath();
+        ctx.arc(-10, 15, 4, 0, Math.PI * 2);
+        ctx.arc(10, 15, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = p.life;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1.2 - p.life), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBeat() {
+      const x = 88;
+      const y = 650;
+      ctx.strokeStyle = "rgba(241,223,180,.25)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#d6b060";
+      ctx.beginPath();
+      ctx.arc(x, y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * beatTimer);
+      ctx.stroke();
+      ctx.fillStyle = "#fff5dd";
+      ctx.font = "700 14px Trebuchet MS";
+      ctx.textAlign = "center";
+      ctx.fillText("BEAT", x, y + 5);
+      ctx.textAlign = "left";
+    }
+
+    function drawState() {
+      ctx.fillStyle = "rgba(0,0,0,.36)";
+      ctx.fillRect(34, 28, 365, 70);
+      ctx.fillStyle = "#fff5dd";
+      ctx.font = "700 18px Georgia";
+      ctx.fillText("Partitura ferroviaria", 52, 58);
+      ctx.fillStyle = "#b8aa8c";
+      ctx.font = "13px Trebuchet MS";
+      ctx.fillText(`Erros: ${misses}/5 - roteie cada cor para a estacao certa`, 52, 82);
+
+      if (state !== "play") {
+        ctx.fillStyle = "rgba(0,0,0,.65)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = state === "crash" ? "#e46a5d" : "#d6b060";
+        ctx.font = "700 52px Georgia";
+        ctx.fillText(state === "crash" ? "Colisao em dissonancia" : "A cidade saiu do compasso", canvas.width / 2, 330);
+        ctx.fillStyle = "#fff5dd";
+        ctx.font = "18px Trebuchet MS";
+        ctx.fillText(`Entregas: ${score}. Pressione R para reger de novo.`, canvas.width / 2, 372);
+        ctx.textAlign = "left";
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (keys.has(key)) return;
+      keys.add(key);
+      const index = switches.findIndex((sw) => sw.key === key);
+      if (index >= 0) toggleSwitch(index, false);
+      if (key === " ") {
+        event.preventDefault();
+        pulse(88, 650, "#f1dfb4", 34);
+      }
+      if (key === "r") reset();
+    });
+
+    window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

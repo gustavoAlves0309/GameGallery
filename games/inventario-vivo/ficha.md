@@ -1,12 +1,12 @@
 ---
 titulo: Inventario Vivo
-status: conceito
+status: prototipo
 generos: [estrategia, deckbuilder, survival]
 tags: [inventario, genetico, organismo, grid]
 plataformas: [web]
 data_criacao: 2026-07-04
 ultima_atualizacao: 2026-07-04
-prototipo:
+prototipo: prototype/index.html
 ---
 
 # Inventario Vivo

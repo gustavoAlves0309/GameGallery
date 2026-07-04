@@ -1,0 +1,37 @@
+{
+  "cartografo-do-sono": {
+    "scores": {
+      "potencial": 5
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T00:00:00.000Z"
+  },
+  "inventario-vivo": {
+    "scores": {
+      "potencial": 5
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T00:00:00.000Z"
+  },
+  "mascara-de-fase": {
+    "scores": {
+      "potencial": 4
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T00:00:00.000Z"
+  },
+  "ultimo-trem-de-dados": {
+    "scores": {
+      "potencial": 4
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T00:00:00.000Z"
+  },
+  "cooperativa-fantasma": {
+    "scores": {
+      "potencial": 3
+    },
+    "notes": {},
+    "updatedAt": "2026-07-04T00:00:00.000Z"
+  }
+}

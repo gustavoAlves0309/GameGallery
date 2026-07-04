@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartografo do Sono - Prototype</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b12;
+      --ink: #f2eadf;
+      --muted: #a7a6bd;
+      --blue: #90b7ff;
+      --pink: #ff9ac8;
+      --gold: #ecd37a;
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 30%, rgba(144,183,255,.14), transparent 25rem),
+        radial-gradient(circle at 82% 72%, rgba(255,154,200,.12), transparent 28rem),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 40px 40px, 40px 40px, auto;
+    }
+
+    main {
+      width: min(1180px, 100vw);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 4vw, 48px);
+      line-height: 1;
+    }
+
+    .sub, .controls {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .stat {
+      min-width: 88px;
+      border: 1px solid rgba(242,234,223,.16);
+      border-radius: 8px;
+      background: rgba(0,0,0,.26);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--gold);
+      font-size: 19px;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 1px solid rgba(242,234,223,.15);
+      border-radius: 8px;
+      background: #111323;
+      box-shadow: 0 24px 70px rgba(0,0,0,.43);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+
+    .controls b { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="top">
+      <div>
+        <h1>Cartografo do Sono</h1>
+        <div class="sub">Explore um sonho recorrente. Anote simbolos no mapa; na proxima noite, suas certezas mudam a geografia.</div>
+      </div>
+      <div class="stats">
+        <div class="stat">Noite<strong id="nightText">1</strong></div>
+        <div class="stat">Memorias<strong id="memoryText">0</strong></div>
+        <div class="stat">Mapa<strong id="mapText">0</strong></div>
+      </div>
+    </section>
+    <canvas id="game" width="1280" height="720" aria-label="Prototype canvas"></canvas>
+    <div class="controls">
+      <span><b>WASD/setas</b> mover</span>
+      <span><b>1</b> porta</span>
+      <span><b>2</b> agua</span>
+      <span><b>3</b> eco</span>
+      <span><b>Enter</b> dormir de novo</span>
+      <span><b>R</b> reiniciar</span>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const ctx = canvas.getContext("2d");
+    const nightText = document.querySelector("#nightText");
+    const memoryText = document.querySelector("#memoryText");
+    const mapText = document.querySelector("#mapText");
+    const keys = new Set();
+
+    const symbols = {
+      door: { key: "1", label: "porta", color: "#ecd37a" },
+      water: { key: "2", label: "agua", color: "#90b7ff" },
+      echo: { key: "3", label: "eco", color: "#ff9ac8" }
+    };
+
+    const baseRooms = [
+      { id: "foyer", x: 170, y: 345, w: 155, h: 120 },
+      { id: "well", x: 430, y: 150, w: 155, h: 120 },
+      { id: "stairs", x: 430, y: 520, w: 155, h: 120 },
+      { id: "mirror", x: 700, y: 345, w: 155, h: 120 },
+      { id: "attic", x: 970, y: 150, w: 155, h: 120 },
+      { id: "river", x: 970, y: 520, w: 155, h: 120 }
+    ];
+
+    const baseEdges = [
+      ["foyer", "well"],
+      ["foyer", "stairs"],
+      ["well", "mirror"],
+      ["stairs", "mirror"],
+      ["mirror", "attic"]
+    ];
+
+    let rooms = [];
+    let edges = [];
+    let annotations = {};
+    let player = { room: "foyer", x: 0, y: 0, r: 13, moving: false, tx: 0, ty: 0 };
+    let memories = [];
+    let particles = [];
+    let night = 1;
+    let collected = 0;
+    let message = "";
+    let state = "play";
+    let elapsed = 0;
+    let last = performance.now();
+
+    function reset() {
+      annotations = {};
+      night = 1;
+      collected = 0;
+      state = "play";
+      message = "A primeira noite aceita qualquer mapa.";
+      buildDream();
+      placePlayer("foyer");
+    }
+
+    function buildDream() {
+      rooms = baseRooms.map((room) => ({ ...room, drift: Math.random() * 10 }));
+      edges = baseEdges.map((edge) => [...edge]);
+      for (const [roomId, symbol] of Object.entries(annotations)) {
+        if (symbol === "door") edges.push([roomId, roomId === "river" ? "attic" : "river"]);
+        if (symbol === "water") {
+          const room = rooms.find((item) => item.id === roomId);
+          if (room) {
+            room.x += room.id === "well" ? 180 : -90;
+            room.y += room.id === "stairs" ? -120 : 70;
+          }
+        }
+        if (symbol === "echo") edges.push(["foyer", roomId]);
+      }
+      memories = rooms
+        .filter((room) => room.id !== "foyer")
+        .map((room, index) => ({
+          id: `${night}-${room.id}`,
+          room: room.id,
+          x: room.x + room.w / 2 + Math.sin(night + index) * 34,
+          y: room.y + room.h / 2 + Math.cos(night + index * 2) * 22,
+          taken: false
+        }));
+    }
+
+    function roomById(id) {
+      return rooms.find((room) => room.id === id);
+    }
+
+    function placePlayer(roomId) {
+      const room = roomById(roomId);
+      player.room = roomId;
+      player.x = room.x + room.w / 2;
+      player.y = room.y + room.h / 2;
+      player.tx = player.x;
+      player.ty = player.y;
+      player.moving = false;
+    }
+
+    function reachable(roomId) {
+      return edges
+        .filter(([a, b]) => a === roomId || b === roomId)
+        .map(([a, b]) => a === roomId ? b : a);
+    }
+
+    function moveTo(targetId) {
+      if (player.moving || state !== "play") return;
+      if (!reachable(player.room).includes(targetId)) return;
+      const room = roomById(targetId);
+      player.room = targetId;
+      player.tx = room.x + room.w / 2;
+      player.ty = room.y + room.h / 2;
+      player.moving = true;
+      message = `Voce atravessa para ${targetId}.`;
+    }
+
+    function annotate(symbolId) {
+      if (state !== "play") return;
+      annotations[player.room] = symbolId;
+      const symbol = symbols[symbolId];
+      message = `Anotacao: ${player.room} = ${symbol.label}. Isso mudara a proxima noite.`;
+      pulse(player.x, player.y, symbol.color, 38);
+    }
+
+    function sleepAgain() {
+      if (state !== "play") return;
+      night += 1;
+      buildDream();
+      placePlayer("foyer");
+      message = "Voce acorda no mesmo sonho, mas o mapa discordou de voce.";
+      if (night > 4 && collected >= 7) state = "win";
+    }
+
+    function update(dt) {
+      elapsed += dt;
+      if (player.moving) {
+        const dx = player.tx - player.x;
+        const dy = player.ty - player.y;
+        const d = Math.hypot(dx, dy);
+        const step = 260 * dt;
+        if (d <= step) {
+          player.x = player.tx;
+          player.y = player.ty;
+          player.moving = false;
+        } else {
+          player.x += dx / d * step;
+          player.y += dy / d * step;
+        }
+      }
+
+      for (const memory of memories) {
+        if (!memory.taken && Math.hypot(player.x - memory.x, player.y - memory.y) < 25) {
+          memory.taken = true;
+          collected += 1;
+          message = "Uma memoria entrou no mapa.";
+          pulse(memory.x, memory.y, "#ecd37a", 34);
+        }
+      }
+
+      particles.forEach((p) => p.life -= dt * 1.5);
+      particles = particles.filter((p) => p.life > 0);
+    }
+
+    function chooseDirection(dx, dy) {
+      const current = roomById(player.room);
+      const options = reachable(player.room).map(roomById);
+      let best = null;
+      let bestDot = 0.2;
+      for (const room of options) {
+        const vx = room.x + room.w / 2 - (current.x + current.w / 2);
+        const vy = room.y + room.h / 2 - (current.y + current.h / 2);
+        const len = Math.hypot(vx, vy) || 1;
+        const dot = (vx / len) * dx + (vy / len) * dy;
+        if (dot > bestDot) {
+          bestDot = dot;
+          best = room;
+        }
+      }
+      if (best) moveTo(best.id);
+    }
+
+    function pulse(x, y, color, size) {
+      particles.push({ x, y, color, size, life: 1 });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawDream();
+      drawEdges();
+      drawRooms();
+      drawMemories();
+      drawPlayer();
+      drawPanel();
+      drawParticles();
+      drawState();
+      nightText.textContent = night;
+      memoryText.textContent = collected;
+      mapText.textContent = Object.keys(annotations).length;
+    }
+
+    function drawDream() {
+      const g = ctx.createRadialGradient(640, 360, 80, 640, 360, 780);
+      g.addColorStop(0, "#1a1c35");
+      g.addColorStop(1, "#080911");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255,255,255,.045)";
+      for (let i = 0; i < 36; i += 1) {
+        const y = 40 + i * 22 + Math.sin(elapsed + i) * 4;
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.bezierCurveTo(360, y + 28, 720, y - 28, 1240, y + Math.sin(i) * 18);
+        ctx.stroke();
+      }
+    }
+
+    function drawEdges() {
+      ctx.lineWidth = 5;
+      for (const [a, b] of edges) {
+        const ra = roomById(a);
+        const rb = roomById(b);
+        if (!ra || !rb) continue;
+        const ax = ra.x + ra.w / 2;
+        const ay = ra.y + ra.h / 2;
+        const bx = rb.x + rb.w / 2;
+        const by = rb.y + rb.h / 2;
+        ctx.strokeStyle = "rgba(144,183,255,.24)";
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.bezierCurveTo((ax + bx) / 2, ay - 80, (ax + bx) / 2, by + 80, bx, by);
+        ctx.stroke();
+      }
+    }
+
+    function drawRooms() {
+      for (const room of rooms) {
+        const selected = room.id === player.room;
+        const symbol = annotations[room.id];
+        const drift = Math.sin(elapsed * 1.2 + room.drift) * 5;
+        ctx.fillStyle = selected ? "rgba(242,234,223,.13)" : "rgba(0,0,0,.34)";
+        rounded(room.x, room.y + drift, room.w, room.h, 18);
+        ctx.fill();
+        ctx.strokeStyle = selected ? "#ecd37a" : "rgba(242,234,223,.22)";
+        ctx.lineWidth = selected ? 3 : 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#f2eadf";
+        ctx.font = "700 15px Trebuchet MS";
+        ctx.fillText(room.id, room.x + 18, room.y + drift + 33);
+        if (symbol) {
+          ctx.fillStyle = symbols[symbol].color;
+          ctx.font = "13px Trebuchet MS";
+          ctx.fillText(symbols[symbol].label, room.x + 18, room.y + drift + 58);
+        }
+      }
+    }
+
+    function drawMemories() {
+      for (const memory of memories) {
+        if (memory.taken) continue;
+        const wobble = Math.sin(elapsed * 4 + memory.x) * 5;
+        ctx.fillStyle = "rgba(236,211,122,.18)";
+        ctx.beginPath();
+        ctx.arc(memory.x, memory.y + wobble, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ecd37a";
+        ctx.beginPath();
+        ctx.arc(memory.x, memory.y + wobble, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawPlayer() {
+      ctx.fillStyle = "#ff9ac8";
+      ctx.shadowColor = "#ff9ac8";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#f2eadf";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawPanel() {
+      ctx.fillStyle = "rgba(0,0,0,.42)";
+      ctx.fillRect(34, 34, 438, 116);
+      ctx.strokeStyle = "rgba(242,234,223,.16)";
+      ctx.strokeRect(34, 34, 438, 116);
+      ctx.fillStyle = "#f2eadf";
+      ctx.font = "700 20px Georgia";
+      ctx.fillText("Mapa que reescreve o sonho", 54, 66);
+      ctx.fillStyle = "#a7a6bd";
+      ctx.font = "13px Trebuchet MS";
+      wrap(message, 54, 94, 390, 18);
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = p.life;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1.2 - p.life), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawState() {
+      if (state === "play") return;
+      ctx.fillStyle = "rgba(0,0,0,.64)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ecd37a";
+      ctx.font = "700 52px Georgia";
+      ctx.fillText("O mapa sonhou voce de volta", canvas.width / 2, 330);
+      ctx.fillStyle = "#f2eadf";
+      ctx.font = "18px Trebuchet MS";
+      ctx.fillText("Pressione R para cartografar outra sequencia.", canvas.width / 2, 370);
+      ctx.textAlign = "left";
+    }
+
+    function rounded(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+    }
+
+    function wrap(text, x, y, maxWidth, lineHeight) {
+      const words = String(text).split(" ");
+      let line = "";
+      for (const word of words) {
+        const test = line + word + " ";
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          line = word + " ";
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if (keys.has(key)) return;
+      keys.add(key);
+      if (key === "a" || key === "arrowleft") chooseDirection(-1, 0);
+      if (key === "d" || key === "arrowright") chooseDirection(1, 0);
+      if (key === "w" || key === "arrowup") chooseDirection(0, -1);
+      if (key === "s" || key === "arrowdown") chooseDirection(0, 1);
+      if (key === "1") annotate("door");
+      if (key === "2") annotate("water");
+      if (key === "3") annotate("echo");
+      if (key === "enter") sleepAgain();
+      if (key === "r") reset();
+    });
+
+    window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

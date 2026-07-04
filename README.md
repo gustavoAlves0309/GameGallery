@@ -36,10 +36,10 @@ GaleriaCriativa/
 
 ## Dashboard
 
-A dashboard usa `data/games.json`, entao deve ser aberta por um servidor estatico local.
+A dashboard usa `data/games.json`. Para ler e gravar avaliacoes em `data/evaluations.json`, use o servidor local do projeto:
 
 ```powershell
-python -m http.server 8000
+python tools/gallery_server.py
 ```
 
 Depois abra:
@@ -47,6 +47,8 @@ Depois abra:
 ```text
 http://localhost:8000/dashboard.html
 ```
+
+Se voce usar `python -m http.server 8000`, a dashboard ainda abre, mas as avaliacoes ficam apenas no navegador ate serem exportadas.
 
 ## Promovendo Uma Ideia
 

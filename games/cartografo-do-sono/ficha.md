@@ -1,12 +1,12 @@
 ---
 titulo: Cartografo do Sono
-status: conceito
+status: prototipo
 generos: [exploracao, narrativa, puzzle]
 tags: [dreamcore, mapa, memoria, emergente]
 plataformas: [web]
 data_criacao: 2026-07-04
 ultima_atualizacao: 2026-07-04
-prototipo:
+prototipo: prototype/index.html
 ---
 
 # Cartografo do Sono
