@@ -1,0 +1,9 @@
+# Progresso
+
+## 2026-07-04
+
+- Projeto iniciado como galeria versionada de ideias de games.
+- Design aprovado e salvo em `docs/superpowers/specs/2026-07-04-game-ideas-gallery-design.md`.
+- Direcao escolhida: Markdown primeiro, app depois.
+- Cada conceito promovido deve ter `ficha.md` e `prototype/index.html`.
+- Prototipos devem testar loop jogavel, clareza visual, feedback, ritmo e mood basico.

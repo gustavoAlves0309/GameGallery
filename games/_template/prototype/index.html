@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype Template</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #101116;
+      color: #f4f1e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(72, 135, 255, 0.2), transparent 28rem),
+        radial-gradient(circle at 80% 70%, rgba(255, 176, 68, 0.14), transparent 24rem),
+        #101116;
+    }
+
+    main {
+      width: min(960px, 100vw);
+      padding: 16px;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #d8d3c7;
+    }
+
+    .hud strong {
+      color: #fff6d7;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #171922;
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: #aaa49a;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="hud">
+      <div><strong>Objetivo:</strong> colete pulsos, evite zonas instaveis</div>
+      <div><strong>Score:</strong> <span id="score">0</span> | <strong>Tempo:</strong> <span id="time">0.0</span>s</div>
+    </div>
+    <canvas id="game" width="960" height="540" aria-label="Canvas do prototipo"></canvas>
+    <p class="note">Controles: WASD ou setas para mover. Pressione R para reiniciar.</p>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#game");
+    const context = canvas.getContext("2d");
+    const scoreText = document.querySelector("#score");
+    const timeText = document.querySelector("#time");
+    const keys = new Set();
+
+    const world = {
+      width: canvas.width,
+      height: canvas.height,
+      score: 0,
+      elapsed: 0,
+      ended: false
+    };
+
+    const player = {
+      x: 120,
+      y: 270,
+      radius: 14,
+      speed: 245,
+      vx: 0,
+      vy: 0
+    };
+
+    const pulse = {
+      x: 700,
+      y: 270,
+      radius: 13,
+      phase: 0
+    };
+
+    const hazards = [
+      { x: 420, y: 150, radius: 34, phase: 0 },
+      { x: 520, y: 390, radius: 42, phase: 1.7 },
+      { x: 250, y: 380, radius: 28, phase: 3.1 }
+    ];
+
+    let lastTime = performance.now();
+
+    function resetGame() {
+      world.score = 0;
+      world.elapsed = 0;
+      world.ended = false;
+      player.x = 120;
+      player.y = 270;
+      movePulse();
+    }
+
+    function movePulse() {
+      pulse.x = 80 + Math.random() * (world.width - 160);
+      pulse.y = 80 + Math.random() * (world.height - 160);
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function update(delta) {
+      if (world.ended) return;
+
+      world.elapsed += delta;
+      pulse.phase += delta * 5;
+
+      let inputX = 0;
+      let inputY = 0;
+
+      if (keys.has("arrowleft") || keys.has("a")) inputX -= 1;
+      if (keys.has("arrowright") || keys.has("d")) inputX += 1;
+      if (keys.has("arrowup") || keys.has("w")) inputY -= 1;
+      if (keys.has("arrowdown") || keys.has("s")) inputY += 1;
+
+      const length = Math.hypot(inputX, inputY) || 1;
+      player.vx = (inputX / length) * player.speed;
+      player.vy = (inputY / length) * player.speed;
+      player.x = Math.max(player.radius, Math.min(world.width - player.radius, player.x + player.vx * delta));
+      player.y = Math.max(player.radius, Math.min(world.height - player.radius, player.y + player.vy * delta));
+
+      if (distance(player, pulse) < player.radius + pulse.radius) {
+        world.score += 1;
+        movePulse();
+      }
+
+      for (const hazard of hazards) {
+        const wobble = Math.sin(world.elapsed * 2.4 + hazard.phase) * 5;
+        if (distance(player, hazard) < player.radius + hazard.radius + wobble) {
+          world.ended = true;
+        }
+      }
+    }
+
+    function draw() {
+      context.clearRect(0, 0, world.width, world.height);
+
+      const gradient = context.createLinearGradient(0, 0, world.width, world.height);
+      gradient.addColorStop(0, "#191d2b");
+      gradient.addColorStop(1, "#11131a");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, world.width, world.height);
+
+      context.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      for (let x = 0; x < world.width; x += 40) {
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, world.height);
+        context.stroke();
+      }
+      for (let y = 0; y < world.height; y += 40) {
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(world.width, y);
+        context.stroke();
+      }
+
+      for (const hazard of hazards) {
+        const radius = hazard.radius + Math.sin(world.elapsed * 2.4 + hazard.phase) * 5;
+        context.fillStyle = "rgba(255, 83, 83, 0.18)";
+        context.beginPath();
+        context.arc(hazard.x, hazard.y, radius + 18, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "#ff5353";
+        context.beginPath();
+        context.arc(hazard.x, hazard.y, radius, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      const pulseSize = pulse.radius + Math.sin(pulse.phase) * 4;
+      context.fillStyle = "rgba(255, 214, 102, 0.18)";
+      context.beginPath();
+      context.arc(pulse.x, pulse.y, pulseSize + 18, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#ffd666";
+      context.beginPath();
+      context.arc(pulse.x, pulse.y, pulseSize, 0, Math.PI * 2);
+      context.fill();
+
+      context.fillStyle = "#78a8ff";
+      context.beginPath();
+      context.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(255, 255, 255, 0.8)";
+      context.lineWidth = 2;
+      context.stroke();
+
+      if (world.ended) {
+        context.fillStyle = "rgba(0, 0, 0, 0.58)";
+        context.fillRect(0, 0, world.width, world.height);
+        context.fillStyle = "#fff6d7";
+        context.font = "700 34px Arial";
+        context.textAlign = "center";
+        context.fillText("Fim do teste", world.width / 2, world.height / 2 - 10);
+        context.font = "16px Arial";
+        context.fillText("Pressione R para reiniciar", world.width / 2, world.height / 2 + 24);
+      }
+
+      scoreText.textContent = world.score;
+      timeText.textContent = world.elapsed.toFixed(1);
+    }
+
+    function frame(now) {
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      update(delta);
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      keys.add(key);
+      if (key === "r") resetGame();
+    });
+
+    window.addEventListener("keyup", (event) => {
+      keys.delete(event.key.toLowerCase());
+    });
+
+    resetGame();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
