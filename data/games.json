@@ -188,5 +188,195 @@
     "prototype": "games/cartografo-do-sono/prototype/index.html",
     "ficha": "games/cartografo-do-sono/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "jardim-de-pulso",
+    "titulo": "Jardim de Pulso",
+    "status": "conceito",
+    "generos": ["ritmo", "puzzle", "cozy"],
+    "tags": ["mobile", "portrait", "one-thumb", "ritmo", "jardinagem"],
+    "pitch": "Um puzzle cozy de uma mao em que plantas crescem quando voce segura, solta e sincroniza pulsos de luz no ritmo certo.",
+    "playerFantasy": "Ser um jardineiro de bolso que sente o tempo interno de cada planta pela ponta do dedo.",
+    "prova": "Testar se long press, release perfeito e cadeias de crescimento criam um loop mobile simples, bonito e profundo.",
+    "coreLoop": [
+      "Observar o pulso visual e sonoro das sementes.",
+      "Segurar a tela para carregar luz e soltar no timing certo.",
+      "Criar cadeias de crescimento entre plantas vizinhas.",
+      "Completar uma composicao viva em sessoes de 60 a 90 segundos."
+    ],
+    "prototype": "",
+    "ficha": "games/jardim-de-pulso/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "metro-dos-dedos",
+    "titulo": "Metro dos Dedos",
+    "status": "conceito",
+    "generos": ["puzzle", "logistica", "arcade"],
+    "tags": ["mobile", "portrait", "desenhar", "transporte", "one-thumb"],
+    "pitch": "Um puzzle de transporte em que voce desenha linhas de metro com o polegar enquanto passageiros mudam de humor e destino em tempo real.",
+    "playerFantasy": "Ser o planejador relampago de uma cidade viva, resolvendo caos urbano com uma linha desenhada no vidro.",
+    "prova": "Testar se desenhar, cortar e emendar rotas com um dedo gera decisoes rapidas e satisfatorias em fases curtas.",
+    "coreLoop": [
+      "Ler grupos de passageiros e destinos coloridos.",
+      "Desenhar trilhos temporarios com o dedo.",
+      "Ajustar curvas para evitar cruzamentos e atrasos.",
+      "Fechar o dia com humor publico alto e poucas linhas desperdicadas."
+    ],
+    "prototype": "",
+    "ficha": "games/metro-dos-dedos/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "luz-de-bolso",
+    "titulo": "Luz de Bolso",
+    "status": "conceito",
+    "generos": ["stealth", "puzzle", "acao"],
+    "tags": ["mobile", "portrait", "luz", "sombra", "swipe"],
+    "pitch": "Um stealth de toque em que voce nao controla o ladrao diretamente: controla a lanterna que cria sombras seguras para ele atravessar.",
+    "playerFantasy": "Ser uma mao invisivel moldando luz, medo e oportunidade em corredores minimos.",
+    "prova": "Testar se arrastar uma fonte de luz e criar sombras dinamicas e legivel, tenso e visualmente forte no mobile.",
+    "coreLoop": [
+      "Arrastar a lanterna para projetar sombras.",
+      "Guiar o ladrao automatico por zonas seguras.",
+      "Apagar sensores, distrair guardas e esconder rastros.",
+      "Roubar o alvo antes que a bateria acabe."
+    ],
+    "prototype": "",
+    "ficha": "games/luz-de-bolso/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "nuvem-de-lixo",
+    "titulo": "Nuvem de Lixo",
+    "status": "conceito",
+    "generos": ["arcade", "puzzle", "ambiental"],
+    "tags": ["mobile", "swipe", "vento", "limpeza", "combo"],
+    "pitch": "Um arcade ambiental em que voce desenha rajadas de vento para separar lixo, sementes e chuva dentro de uma nuvem cada vez mais caotica.",
+    "playerFantasy": "Ser o clima em miniatura, limpando uma cidade pelo movimento dos dedos.",
+    "prova": "Testar se swipes curvos com fisica leve criam combos claros, bonitos e tacteis em sessoes curtas.",
+    "coreLoop": [
+      "Ver residuos, sementes e gotas entrando na nuvem.",
+      "Desenhar rajadas para empurrar cada tipo ao destino certo.",
+      "Criar correntes e redemoinhos para combos.",
+      "Evitar saturacao da nuvem antes do fim da rodada."
+    ],
+    "prototype": "",
+    "ficha": "games/nuvem-de-lixo/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "receita-de-monstros",
+    "titulo": "Receita de Monstros",
+    "status": "conceito",
+    "generos": ["cozy", "puzzle", "colecao"],
+    "tags": ["mobile", "cozinha", "criaturas", "gestos", "colecao"],
+    "pitch": "Um jogo de cozinha-criatura em que cortar, misturar, beliscar e aquecer ingredientes define a personalidade do monstro que nasce.",
+    "playerFantasy": "Ser um chef-alquimista criando pequenos monstros com gestos fisicos e consequencias inesperadas.",
+    "prova": "Testar se gestos culinarios simples podem gerar criaturas variadas e vontade de repetir receitas.",
+    "coreLoop": [
+      "Escolher tres ingredientes com formas e temperamentos.",
+      "Executar gestos de preparo em tempo curto.",
+      "Ver o monstro nascer com corpo, humor e habilidade derivados do preparo.",
+      "Usar o monstro em desafios pequenos para desbloquear novas receitas."
+    ],
+    "prototype": "",
+    "ficha": "games/receita-de-monstros/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "orquestra-de-bolhas",
+    "titulo": "Orquestra de Bolhas",
+    "status": "conceito",
+    "generos": ["musica", "puzzle", "arcade"],
+    "tags": ["mobile", "audio", "bolhas", "chain-reaction", "portrait"],
+    "pitch": "Um puzzle musical em que tocar bolhas em ordem cria melodias, empurra outras bolhas e reorganiza a partitura fisica da tela.",
+    "playerFantasy": "Ser um maestro de agua e ar, compondo solucoes com estalos delicados.",
+    "prova": "Testar se sequenciar toques em bolhas com som, cor e fisica cria um puzzle audiovisual memoravel.",
+    "coreLoop": [
+      "Ler bolhas com notas, tamanhos e direcoes.",
+      "Tocar uma sequencia curta para criar impulso e melodia.",
+      "Gerar reacoes em cadeia sem quebrar bolhas erradas.",
+      "Completar o acorde-alvo com poucos toques."
+    ],
+    "prototype": "",
+    "ficha": "games/orquestra-de-bolhas/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "ilha-no-bolso",
+    "titulo": "Ilha no Bolso",
+    "status": "conceito",
+    "generos": ["simulacao", "puzzle", "ecologia"],
+    "tags": ["mobile", "ecossistema", "tilt", "pinch", "cozy"],
+    "pitch": "Uma micro-sim de ecossistema em que voce inclina, pincha e toca para guiar agua, vento e especies em uma ilha vertical.",
+    "playerFantasy": "Ser uma forca natural gentil, equilibrando vida em um terrario que cabe na mao.",
+    "prova": "Testar se controles de toque e inclinacao podem tornar ecologia sistemica intuitiva e relaxante.",
+    "coreLoop": [
+      "Receber uma ilha com relevo, agua e especies iniciais.",
+      "Guiar chuva, vento e erosao com gestos.",
+      "Resolver desequilibrios antes que uma especie domine tudo.",
+      "Completar biomas e desbloquear novas ilhas de bolso."
+    ],
+    "prototype": "",
+    "ficha": "games/ilha-no-bolso/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "senha-de-rua",
+    "titulo": "Senha de Rua",
+    "status": "conceito",
+    "generos": ["detetive", "puzzle", "narrativa"],
+    "tags": ["mobile", "gestos", "pattern-lock", "cidade", "misterio"],
+    "pitch": "Um puzzle detetive em que padroes de desbloqueio viram rotas, testemunhos e contradicoes em uma cidade desenhada como tela de senha.",
+    "playerFantasy": "Ser um investigador que le a cidade como se ela fosse uma senha esquecida.",
+    "prova": "Testar se desenhar padroes em uma grade 3x3/4x4 pode sustentar deducao, narrativa e fases elegantes.",
+    "coreLoop": [
+      "Ler pistas visuais em pontos da cidade-grade.",
+      "Desenhar uma rota-senha que conecta suspeitos, lugares e horarios.",
+      "Receber uma contradicao ou confirmacao imediata.",
+      "Refinar o padrao ate abrir a memoria correta do caso."
+    ],
+    "prototype": "",
+    "ficha": "games/senha-de-rua/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "corte-de-mare",
+    "titulo": "Corte de Mare",
+    "status": "conceito",
+    "generos": ["puzzle", "fisica", "arcade"],
+    "tags": ["mobile", "slice", "agua", "fisica", "one-thumb"],
+    "pitch": "Um puzzle de fisica em que voce corta a mare com o dedo para abrir caminhos temporarios para barquinhos de papel.",
+    "playerFantasy": "Ser alguem dobrando o mar em pequenos milagres temporarios.",
+    "prova": "Testar se cortar, represar e soltar agua com um swipe gera fases legiveis e satisfatorias em retrato.",
+    "coreLoop": [
+      "Observar corrente, barcos e obstaculos.",
+      "Desenhar cortes temporarios na agua.",
+      "Aproveitar a janela antes que a mare feche.",
+      "Levar barcos ao destino com minimo de cortes."
+    ],
+    "prototype": "",
+    "ficha": "games/corte-de-mare/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "arquivo-vivo",
+    "titulo": "Arquivo Vivo",
+    "status": "conceito",
+    "generos": ["puzzle", "narrativa", "organizacao"],
+    "tags": ["mobile", "sorting", "memoria", "narrativa", "gestos"],
+    "pitch": "Um puzzle narrativo em que documentos vivos tentam fugir, mentir e se fundir enquanto voce organiza memorias por gesto.",
+    "playerFantasy": "Ser o arquivista de uma mente inquieta, domando papeis que lembram mais do que deveriam.",
+    "prova": "Testar se gestos de organizar, grampear, rasgar e agrupar podem virar mecanicas emocionais e estrategicas.",
+    "coreLoop": [
+      "Receber uma pilha de documentos vivos em uma tela vertical.",
+      "Arrastar, agrupar e selar documentos antes que mudem de texto.",
+      "Criar conexoes que revelam uma memoria escondida.",
+      "Fechar o caso com o menor numero de contradicoes."
+    ],
+    "prototype": "",
+    "ficha": "games/arquivo-vivo/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
   }
 ]
