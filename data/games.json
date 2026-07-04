@@ -1,21 +1,192 @@
 [
   {
-    "id": "template-prototype",
-    "titulo": "Template Prototype",
+    "id": "estacao-pendulo",
+    "titulo": "Estacao Pendulo",
     "status": "conceito",
-    "generos": ["arcade"],
-    "tags": ["template", "canvas", "micro-prototipo"],
-    "pitch": "Loop minimo para testar movimento, coleta, risco e feedback visual.",
-    "playerFantasy": "Ser uma presenca agil tentando sobreviver em uma arena instavel.",
-    "prova": "Testar se mover, coletar pulsos e evitar zonas instaveis ja gera tensao basica.",
+    "generos": ["puzzle", "simulacao", "arcade"],
+    "tags": ["controle", "fisica", "oscilacao", "steam-deck"],
+    "pitch": "Um puzzle arcade em que voce estabiliza uma estacao espacial presa a um pendulo orbital ajustando controles em tempo real.",
+    "playerFantasy": "Ser um engenheiro de controle improvisando estabilidade no meio do caos.",
+    "prova": "Testar se ajustar ganhos, amortecer oscilacoes e reagir a perturbacoes cria um loop tenso e legivel.",
     "coreLoop": [
-      "Mover pelo espaco.",
-      "Coletar pulsos.",
-      "Evitar zonas instaveis.",
-      "Reiniciar e tentar melhorar o score."
+      "Observar sinais de erro e movimento da estacao.",
+      "Ajustar controles simples de empuxo, amortecimento e atraso.",
+      "Coletar recursos enquanto a oscilacao fica mais agressiva.",
+      "Sobreviver ate a janela de acoplamento."
     ],
-    "prototype": "games/_template/prototype/index.html",
-    "ficha": "games/_template/ficha.md",
+    "prototype": "",
+    "ficha": "games/estacao-pendulo/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "contrato-de-chuva",
+    "titulo": "Contrato de Chuva",
+    "status": "conceito",
+    "generos": ["narrativa", "simulacao", "horror-cozy"],
+    "tags": ["contratos", "moralidade", "imoveis", "chuva"],
+    "pitch": "Uma sim cozy-horror sobre administrar alugueis em uma cidade onde todo contrato assinado muda o clima e a memoria dos moradores.",
+    "playerFantasy": "Ser o mediador de uma cidade pequena, tentando fazer justica sem saber quem esta contando a verdade.",
+    "prova": "Testar se decisoes contratuais com consequencias atmosfericas geram dilemas interessantes e vontade de investigar.",
+    "coreLoop": [
+      "Receber pedidos de proprietarios e inquilinos.",
+      "Ler clausulas estranhas e sinais do bairro.",
+      "Assinar, renegociar ou quebrar contratos.",
+      "Ver a cidade reagir com chuva, mofo, apagamentos e novas pistas."
+    ],
+    "prototype": "",
+    "ficha": "games/contrato-de-chuva/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "mascara-de-fase",
+    "titulo": "Mascara de Fase",
+    "status": "conceito",
+    "generos": ["stealth", "puzzle", "acao"],
+    "tags": ["mascara", "percepcao", "sensores", "fase"],
+    "pitch": "Um stealth puzzle em que mascaras nao mudam voce, mudam o que o mundo consegue medir sobre voce.",
+    "playerFantasy": "Ser um invasor elegante brincando com sensores, identidades e zonas de percepcao.",
+    "prova": "Testar se alternar mascaras que alteram deteccao, colisao e prioridade de inimigos cria planejamento rapido.",
+    "coreLoop": [
+      "Ler o padrao de sensores em uma sala compacta.",
+      "Escolher uma mascara com uma assinatura fisica diferente.",
+      "Cruzar zonas perigosas explorando cegueiras especificas.",
+      "Roubar uma chave de fase e escapar antes do sistema recalibrar."
+    ],
+    "prototype": "",
+    "ficha": "games/mascara-de-fase/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "inventario-vivo",
+    "titulo": "Inventario Vivo",
+    "status": "conceito",
+    "generos": ["estrategia", "deckbuilder", "survival"],
+    "tags": ["inventario", "genetico", "organismo", "grid"],
+    "pitch": "Um survival tatico em que seu inventario e um organismo mutante: itens crescem, competem por espaco e desenvolvem instintos.",
+    "playerFantasy": "Ser um explorador tentando domesticar a propria mochila antes que ela vire o verdadeiro monstro.",
+    "prova": "Testar se um grid de inventario que muda sozinho gera escolhas divertidas sem parecer punicao aleatoria.",
+    "coreLoop": [
+      "Encontrar itens vivos com formatos e apetites diferentes.",
+      "Organizar o grid para criar sinergias ou conter mutacoes.",
+      "Usar itens em encontros curtos.",
+      "Escolher quais mutacoes aceitar antes da proxima expedicao."
+    ],
+    "prototype": "",
+    "ficha": "games/inventario-vivo/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "ultimo-trem-de-dados",
+    "titulo": "Ultimo Trem de Dados",
+    "status": "conceito",
+    "generos": ["ritmo", "logistica", "puzzle"],
+    "tags": ["musica", "trens", "sinais", "roteamento"],
+    "pitch": "Um jogo de ritmo-logistica em que rotas ferroviarias sao compostas como acordes: cada nota abre uma chave, atrasa um trem ou salva uma carga.",
+    "playerFantasy": "Ser um maestro de uma malha ferroviaria em colapso, tocando a cidade para mante-la viva.",
+    "prova": "Testar se comandos ritmicos podem tornar roteamento logistico mais fisico, musical e memoravel.",
+    "coreLoop": [
+      "Ler trens chegando em trilhos com tempos diferentes.",
+      "Tocar acordes ou padroes para alternar sinais.",
+      "Criar combos de entrega sem causar colisao.",
+      "Aumentar o arranjo conforme novas linhas entram na musica."
+    ],
+    "prototype": "",
+    "ficha": "games/ultimo-trem-de-dados/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "cooperativa-fantasma",
+    "titulo": "Cooperativa Fantasma",
+    "status": "conceito",
+    "generos": ["co-op", "simulacao", "horror-cozy"],
+    "tags": ["cozy", "fantasma", "cooperacao", "turnos"],
+    "pitch": "Uma sim de cooperativa rural em que trabalhadores fantasmas dividem um unico corpo durante o dia e assombram a fazenda durante a noite.",
+    "playerFantasy": "Ser uma comunidade inteira tentando funcionar dentro de recursos absurdamente limitados.",
+    "prova": "Testar se alternar entre gestao calma e assombracao noturna cria um co-op local ou solo com tensao charmosa.",
+    "coreLoop": [
+      "Planejar tarefas diurnas com poucos turnos de corpo fisico.",
+      "Executar plantio, reparos e entregas sob tempo curto.",
+      "A noite, usar poderes fantasmas para proteger ou sabotar a fazenda.",
+      "Negociar prioridades entre os espiritos da cooperativa."
+    ],
+    "prototype": "",
+    "ficha": "games/cooperativa-fantasma/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "fabrica-do-nao",
+    "titulo": "Fabrica do Nao",
+    "status": "conceito",
+    "generos": ["automation", "puzzle", "simulacao"],
+    "tags": ["automacao", "desconstrucao", "feedback-loop", "minimalismo"],
+    "pitch": "Um automation reverso em que voce vence removendo maquinas, reduzindo throughput e ensinando uma fabrica a parar.",
+    "playerFantasy": "Ser o engenheiro que percebeu que otimizar tudo foi o erro e agora precisa projetar limites.",
+    "prova": "Testar se desmontar sistemas com cuidado pode ser tao satisfatorio quanto construir linhas de producao.",
+    "coreLoop": [
+      "Observar gargalos, excedentes e efeitos colaterais.",
+      "Remover ou limitar maquinas sem derrubar necessidades basicas.",
+      "Criar feedback negativo para estabilizar a producao.",
+      "Transformar uma fabrica faminta em um ecossistema pequeno e sustentavel."
+    ],
+    "prototype": "",
+    "ficha": "games/fabrica-do-nao/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "jardim-de-orbita",
+    "titulo": "Jardim de Orbita",
+    "status": "conceito",
+    "generos": ["sandbox", "puzzle", "fisica"],
+    "tags": ["gravidade", "plantas", "orbita", "relaxante"],
+    "pitch": "Um sandbox de jardinagem orbital em que plantas crescem seguindo campos gravitacionais, luz solar e pequenas correcoes de trajetoria.",
+    "playerFantasy": "Ser um jardineiro-astronomo cultivando beleza em sistemas instaveis.",
+    "prova": "Testar se trajetorias orbitais podem virar uma mecanica relaxante, visualmente clara e tactil.",
+    "coreLoop": [
+      "Plantar sementes em orbitas iniciais.",
+      "Ajustar massas, luzes e pequenos propulsores.",
+      "Colher padroes, frutos ou novas sementes quando orbitas ressoam.",
+      "Expandir o jardim sem colapsar a harmonia gravitacional."
+    ],
+    "prototype": "",
+    "ficha": "games/jardim-de-orbita/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "cicatriz-de-mercado",
+    "titulo": "Cicatriz de Mercado",
+    "status": "conceito",
+    "generos": ["acao", "estrategia", "arcade"],
+    "tags": ["mercado", "risco", "volatilidade", "hedge"],
+    "pitch": "Um arena arcade onde candlesticks viram terreno, volatilidade vira vento e cada hedge cria uma cicatriz permanente no mapa.",
+    "playerFantasy": "Ser um duelista de risco surfando caos financeiro como se fosse clima extremo.",
+    "prova": "Testar se conceitos de risco, alavancagem e protecao podem virar movimento fisico intuitivo sem parecer planilha.",
+    "coreLoop": [
+      "Entrar em uma arena com ondas de volatilidade.",
+      "Abrir posicoes que alteram velocidade, alcance e vulnerabilidade.",
+      "Usar hedges como escudos ou ancoras.",
+      "Sobreviver ao fechamento do pregao com o mapa deformado pelas suas escolhas."
+    ],
+    "prototype": "",
+    "ficha": "games/cicatriz-de-mercado/ficha.md",
+    "ultimaAtualizacao": "2026-07-04"
+  },
+  {
+    "id": "cartografo-do-sono",
+    "titulo": "Cartografo do Sono",
+    "status": "conceito",
+    "generos": ["exploracao", "narrativa", "puzzle"],
+    "tags": ["dreamcore", "mapa", "memoria", "emergente"],
+    "pitch": "Um jogo de exploracao em que voce mapeia sonhos recorrentes, mas cada anotacao muda a geografia da noite seguinte.",
+    "playerFantasy": "Ser um cartografo intimo, tentando desenhar um lugar que nao quer permanecer igual.",
+    "prova": "Testar se mapear, alterar e reconhecer padroes em sonhos gera misterio sem depender de combate.",
+    "coreLoop": [
+      "Explorar um sonho curto e registrar simbolos.",
+      "Escolher quais anotacoes manter no mapa.",
+      "Voltar ao sonho e ver a geografia reinterpretar suas certezas.",
+      "Usar contradicoes do mapa para abrir passagens."
+    ],
+    "prototype": "",
+    "ficha": "games/cartografo-do-sono/ficha.md",
     "ultimaAtualizacao": "2026-07-04"
   }
 ]
